@@ -64,7 +64,7 @@ const game=kit({key:'turbocoast',title:'Turbo coast',
     cars=cars.filter(c=>c.z>pos-25);fillCars();
     if(!play)return;
     const s=Math.floor((pos+BACK)/STAGE);
-    if(s>stage){stage=s;fade=1;clock+=Math.max(26-s*.8,20.5);G.add(5);G.note('Checkpoint! More time');buzz('good');G.tone(523,.3,'triangle',.14,1046);tick=99}
+    if(s>stage){stage=s;fade=1;clock+=Math.max(26-s*.8,20.5);G.add(5);G.note('Checkpoint!');buzz('good');G.tone(523,.3,'triangle',.14,1046);tick=99}
     clock-=dt;
     if(clock<5.99&&Math.ceil(clock)<tick){tick=Math.ceil(clock);if(tick>0){buzz('tick');G.tone(880,.07,'square',.05)}}
     if(clock<=0){clock=0;G.end('Out of time!')}

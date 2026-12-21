@@ -1,0 +1,22 @@
+:root{--deep:#0b1d3a;--pop:#ffd23f;--popink:#1b1530}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:#fff;font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#game{position:fixed;inset:0;cursor:pointer}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;top:16px;left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+#score{font-size:clamp(48px,10vw,76px);font-weight:900;line-height:1}
+#note{font-size:18px;font-weight:700;height:26px;opacity:0;transition:opacity .2s}
+#note.on{opacity:1}
+#best{position:absolute;top:16px;left:16px;font-weight:700;font-size:15px;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+#mute{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:22px;background:rgba(0,0,0,.25);color:#fff;cursor:pointer;display:grid;place-items:center}
+#mute svg{width:22px;height:22px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.panel{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;background:color-mix(in srgb,var(--deep) 62%,transparent);transition:opacity .3s}
+.panel.hide{opacity:0;visibility:hidden;pointer-events:none}
+.card{width:min(94vw,400px)}
+.card h1{font-size:clamp(40px,10vw,52px);line-height:1.05;margin:0 0 10px;font-weight:900}
+.card p{margin:6px 0;font-size:17px;font-weight:500}
+.card .big{font-size:72px;font-weight:900;line-height:1;color:var(--pop)}
+.card button{margin-top:16px;font:700 19px Rubik,system-ui,sans-serif;padding:12px 32px;min-height:48px;border:0;border-radius:28px;background:var(--pop);color:var(--popink);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.panel,#note{transition:none}}

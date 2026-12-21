@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tower drop</title>
+<meta name="claude:search" content="An arcade block-stacking game. Blocks slide in from alternating sides and you tap, click or press Space to drop each one onto the tower; any overhang is sliced off, so the platform shrinks unless you land perfectly. Drawn as colourful isometric blocks on a shifting sky gradient, similar to classic one-tap stacker games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#14161f,#f4f4f8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#game{position:fixed;inset:0;cursor:pointer}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;top:0;left:0;right:0;padding:24px 16px 0;text-align:center;pointer-events:none;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+#score{font-size:clamp(56px,12vw,96px);font-weight:900;line-height:1}
+#combo{font-size:18px;font-weight:700;height:24px;opacity:0;transition:opacity .2s}
+#combo.on{opacity:1}
+#best{position:absolute;top:16px;left:16px;font-weight:700;font-size:15px;color:#fff;opacity:.9;text-shadow:0 1px 6px rgba(0,0,0,.25);pointer-events:none}
+#mute{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.22);color:#fff;cursor:pointer;display:grid;place-items:center}
+#mute:focus-visible,#again:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#mute svg{width:22px;height:22px}
+.panel{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:min(92vw,380px);text-align:center;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.3);transition:opacity .35s;pointer-events:none}
+.panel.hide{opacity:0}
+.panel h1{font-size:clamp(40px,9vw,52px);line-height:1.05;margin:0 0 8px;font-weight:900}
+.panel p{margin:0 0 6px;font-size:17px;font-weight:500}
+#again{pointer-events:auto;margin-top:14px;font:700 18px Rubik,system-ui,sans-serif;padding:12px 28px;min-height:44px;border:0;border-radius:28px;background:#fff;color:#14161f;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#over .big{font-size:64px;font-weight:900;line-height:1}
+.hint{opacity:.85;font-size:15px}
+@media (prefers-reduced-motion:reduce){.panel,#combo{transition:none}}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="c" aria-label="Stacking game board"></canvas>
+  <div id="best">Best 0</div>
+  <div id="hud"><div id="score">0</div><div id="combo"></div></div>
+  <button id="mute" aria-label="Mute sound" title="Sound on/off"></button>
+  <div id="start" class="panel">
+    <h1>Tower drop</h1>
+    <p>Drop each sliding block onto the tower.</p>
+    <p class="hint">Overhang gets sliced off. Land it perfectly to keep your size.</p>
+    <p class="hint" style="margin-top:14px">Tap, click or press Space to start</p>
+  </div>
+  <div id="over" class="panel hide">
+    <p>Score</p>
+    <div class="big" id="final">0</div>
+    <p id="newbest"></p>
+    <button id="again">Play again</button>
+  </div>
+</div>
+<script>
+{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const BASE=100,H=22,TOL=3.5,REACH=BASE*1.35;
+const CO=Math.cos(Math.PI/6),SI=Math.sin(Math.PI/6);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,HH=0,dpr=1,k=1,kT=1,camY=0,camT=0;
+let stack=[],mov=null,debris=[],fx=[],score=0,combo=0,best=0,hue0=0,mode='start',overAt=0,muted=false,actx=null;
+
+try{best=+localStorage.getItem('towerdrop-best')||0;muted=localStorage.getItem('arcade-muted')==='1'}catch(e){}
+
+const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const ICON_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function setMuteIcon(){$('mute').innerHTML=muted?ICON_OFF:ICON_ON;$('mute').setAttribute('aria-label',muted?'Unmute sound':'Mute sound')}
+
+function resize(){
+  dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;HH=cv.clientHeight;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(HH*dpr);
+  fitScale();
+}
+function playScale(){return Math.min(W*0.5,HH*0.42,330)/(2*BASE*CO)}
+function fitScale(){
+  if(mode==='over'){
+    const tower=stack.length*H+BASE;
+    kT=Math.min(playScale(),HH*0.62/tower);
+    camT=(stack.length*H)/2-H*2;
+  }else kT=playScale();
+  if(!k||k===1)k=kT;
+}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+
+function P(x,y,z){
+  const cx=W/2,cy=HH*0.56+camY*k;
+  return[cx+(x-z)*CO*k,cy+((x+z)*SI-y)*k];
+}
+function poly(pts,fill){
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+}
+function hueOf(level){return (hue0+level*5)%360}
+function box(b,alpha=1){
+  const x0=b.x-b.w/2,x1=b.x+b.w/2,z0=b.z-b.d/2,z1=b.z+b.d/2;
+  const y0=b.y0!=null?b.y0:b.y,y1=b.y+H;
+  const h=hueOf(b.lv),dk=isDark();
+  ctx.globalAlpha=alpha;
+  poly([P(x0,y1,z1),P(x1,y1,z1),P(x1,y0,z1),P(x0,y0,z1)],`hsl(${h} 55% ${dk?34:42}%)`);
+  poly([P(x1,y1,z0),P(x1,y1,z1),P(x1,y0,z1),P(x1,y0,z0)],`hsl(${h} 58% ${dk?44:52}%)`);
+  poly([P(x0,y1,z0),P(x1,y1,z0),P(x1,y1,z1),P(x0,y1,z1)],`hsl(${h} 65% ${dk?58:66}%)`);
+  ctx.globalAlpha=1;
+}
+
+function top(){return stack[stack.length-1]}
+function speed(){return Math.min(150+stack.length*4,420)}
+function spawn(){
+  const t=top(),axis=stack.length%2?'x':'z';
+  mov={x:t.x,z:t.z,w:t.w,d:t.d,lv:stack.length,y:stack.length*H,axis,dir:1};
+  mov[axis]=t[axis]-REACH;
+}
+function reset(){
+  hue0=Math.floor(Math.random()*360);
+  stack=[{x:0,z:0,w:BASE,d:BASE,lv:0,y:0,y0:-H*40}];
+  debris=[];fx=[];score=0;combo=0;camY=camT=0;
+  updateHud();
+}
+function begin(){
+  reset();mode='play';spawn();fitScale();
+  $('start').classList.add('hide');$('over').classList.add('hide');
+}
+
+function sound(freq,dur,type='triangle',vol=.18){
+  if(muted)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+
+function drop(){
+  const t=top(),m=mov,a=m.axis,sz=a==='x'?'w':'d';
+  const delta=m[a]-t[a],over=t[sz]-Math.abs(delta);
+  if(over<=0){
+    debris.push({...m,vy:0});mov=null;end();sound(110,.4,'sawtooth',.12);return;
+  }
+  if(Math.abs(delta)<=TOL){
+    m[a]=t[a];combo++;
+    if(combo>=4){const g=Math.min(6,BASE-m[sz]);m[sz]+=g}
+    fx.push({b:{...m},t:0});
+    sound(392*Math.pow(2,Math.min(combo-1,14)/12),.25,'sine',.22);
+  }else{
+    combo=0;
+    const nb={...m};nb[sz]=over;nb[a]=t[a]+delta/2;
+    const cut=Math.abs(delta),piece={...m,vy:0};
+    piece[sz]=cut;piece[a]=nb[a]+Math.sign(delta)*(over+cut)/2;
+    debris.push(piece);
+    Object.assign(m,nb);
+    sound(196,.12,'triangle',.16);
+  }
+  delete m.dir;delete m.axis;
+  stack.push(m);score++;
+  camT=score*H;
+  spawn();updateHud();
+}
+function end(){
+  mode='over';overAt=performance.now();
+  const nb=score>best;
+  if(nb){best=score;try{localStorage.setItem('towerdrop-best',best)}catch(e){}}
+  $('final').textContent=score;
+  $('newbest').textContent=nb&&score>0?'New best!':'Best '+best;
+  fitScale();
+  setTimeout(()=>{if(mode==='over')$('over').classList.remove('hide')},700);
+  updateHud();
+}
+function updateHud(){
+  $('score').textContent=score;
+  $('best').textContent='Best '+best;
+  const c=$('combo');
+  if(combo>=2){c.textContent='Perfect ×'+combo;c.classList.add('on')}else c.classList.remove('on');
+}
+
+function act(){
+  if(mode==='start')begin();
+  else if(mode==='play'&&mov)drop();
+  else if(mode==='over'&&performance.now()-overAt>700)begin();
+}
+$('game').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();act()});
+addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='Enter'){
+    if(e.target.tagName==='BUTTON'&&e.code==='Enter')return;
+    e.preventDefault();if(!e.repeat)act();
+  }
+});
+$('again').addEventListener('click',()=>begin());
+$('mute').addEventListener('click',()=>{muted=!muted;setMuteIcon();try{localStorage.setItem('arcade-muted',muted?'1':'0')}catch(e){}});
+
+function sky(){
+  const h=hueOf(stack.length),dk=isDark();
+  const g=ctx.createLinearGradient(0,0,0,HH);
+  g.addColorStop(0,`hsl(${(h+40)%360} ${dk?35:55}% ${dk?14:72}%)`);
+  g.addColorStop(1,`hsl(${(h+10)%360} ${dk?40:60}% ${dk?6:52}%)`);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,HH);
+}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min((now-last)/1000,.05);last=now;
+  if(mov&&mode==='play'){
+    const a=mov.axis,c=top()[a];
+    mov[a]+=mov.dir*speed()*dt;
+    if(mov[a]>c+REACH){mov[a]=c+REACH;mov.dir=-1}
+    if(mov[a]<c-REACH){mov[a]=c-REACH;mov.dir=1}
+  }
+  for(const d of debris){d.vy-=900*dt;d.y+=d.vy*dt}
+  debris=debris.filter(d=>d.y>camY-HH/k-200);
+  fx.forEach(f=>f.t+=dt);fx=fx.filter(f=>f.t<.6);
+  const ease=reduced?1:1-Math.pow(.004,dt);
+  camY+=(camT-camY)*ease;k+=(kT-k)*ease;
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  sky();
+  const t=top(),ts=t.x+t.z;
+  const front=[],back=[];
+  for(const d of debris)((d.x+d.z>ts||d.y>=t.y+H)?front:back).push(d);
+  back.forEach(d=>box(d));
+  const minY=camY-HH/k;
+  for(const b of stack)if(b.y+H>minY)box(b);
+  for(const f of fx){
+    const b=f.b,p=f.t/.6,g=6+p*18,y=b.y;
+    const x0=b.x-b.w/2-g,x1=b.x+b.w/2+g,z0=b.z-b.d/2-g,z1=b.z+b.d/2+g;
+    ctx.globalAlpha=1-p;ctx.strokeStyle='#fff';ctx.lineWidth=2.5;
+    ctx.beginPath();[P(x0,y,z0),P(x1,y,z0),P(x1,y,z1),P(x0,y,z1)].forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
+    ctx.closePath();ctx.stroke();ctx.globalAlpha=1;
+  }
+  if(mov)box(mov);
+  front.forEach(d=>box(d));
+  requestAnimationFrame(frame);
+}
+
+function start(d){
+  d=d||{};
+  if(d.best>best)best=d.best;
+  setMuteIcon();reset();
+  if(Array.isArray(d.stack)&&d.stack.length>1&&typeof d.hue0==='number'){
+    stack=d.stack;hue0=d.hue0;score=stack.length-1;combo=d.combo|0;
+    camY=camT=score*H;mode='play';spawn();
+    $('start').classList.add('hide');
+  }
+  resize();updateHud();
+  requestAnimationFrame(t=>{last=t;frame(t)});
+}
+start({});
+}
+</script>
+</body>
+</html>

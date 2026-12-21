@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket arcade</title>
+<meta name="claude:search" content="An arcade of six small games on one page: a block stacker, a three-lane train runner, spinning-target archery, a hold-to-rise submarine game, a planet-to-planet jumper and an ice-block brick breaker. Pick an illustrated poster to play with a tap, mouse or keyboard; best scores show on each poster. A mini-games hub with bright full-bleed poster art.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2b1330);--ink:light-dark(#2b1330,#ffe9a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif}
+#lobby{min-height:100%;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;padding:20px max(16px,3vw) 16px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:900;margin:0}
+header p{margin:0}
+#games{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(250px,1fr)}
+#games a{display:flex;flex-direction:column;color:#fff;text-decoration:none;overflow:hidden;background:var(--c)}
+#games .pic{flex:1;position:relative;overflow:hidden;min-height:0}
+#games svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .35s}
+#games a:hover svg{transform:scale(1.06)}
+#games a:focus-visible{outline:4px solid #fff;outline-offset:-6px}
+.cap{padding:12px 16px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline}
+.cap b{font-size:clamp(18px,2.4vw,24px);font-weight:900;line-height:1.15}
+.cap i{font-style:normal;font-weight:700;font-size:15px}
+.cap span{grid-column:1/-1;font-size:15px}
+#play{position:fixed;inset:0;display:flex;flex-direction:column;background:#14101c}
+#play nav{display:flex;align-items:center;gap:12px;height:48px;padding:0 8px;color:#fff}
+#play button{height:44px;padding:0 14px 0 8px;border:0;border-radius:22px;background:none;color:#fff;font:700 16px Rubik,system-ui,sans-serif;display:flex;align-items:center;gap:4px;cursor:pointer}
+#play button:hover{background:rgba(255,255,255,.14)}
+#play button:focus-visible{outline:3px solid #ffd23f;outline-offset:-3px}
+#play svg{width:22px;height:22px}
+#name{font-weight:700;opacity:.8}
+#play iframe{flex:1;width:100%;border:0;display:block}
+[hidden]{display:none!important}
+@media(max-width:620px){#games{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(218px,1fr)}.cap{padding:10px 12px 12px;grid-template-columns:minmax(0,1fr)}.cap span{font-size:14px;line-height:1.3}.cap i{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#games svg{transition:none}}
+</style>
+</head>
+<body>
+<main id="lobby">
+  <header><h1>Pocket arcade</h1><p>Pick a game. Best scores are kept in this browser.</p></header>
+  <div id="games"></div>
+</main>
+<section id="play" hidden>
+  <nav><button id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>All games</button><span id="name"></span></nav>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id),C=Math.cos,N=Math.sin;
+const pts=a=>a.map(p=>p.map(n=>n.toFixed(1)).join()).join(' ');
+const pg=(a,f)=>`<polygon points="${pts(a)}" fill="${f}"/>`;
+const ci=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const grad=(id,a,b)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#${id})"/>`;
+
+function tower(){
+  let s=grad('g1','#ffb199','#f0577a');
+  const block=(x,y,w,d,h,hue)=>{const p=(a,b,c)=>[x+(a-b)*.866,y+(a+b)*.5-c];
+    return pg([p(-w,d,h),p(w,d,h),p(w,d,0),p(-w,d,0)],`hsl(${hue} 60% 42%)`)+pg([p(w,-d,h),p(w,d,h),p(w,d,0),p(w,-d,0)],`hsl(${hue} 62% 53%)`)+pg([p(-w,-d,h),p(w,-d,h),p(w,d,h),p(-w,d,h)],`hsl(${hue} 72% 68%)`)};
+  const st=[[72,72],[72,72],[72,64],[66,64],[66,58],[66,58]];
+  st.forEach(([w,d],i)=>s+=block(200,282-i*25,w,d,25,172+i*9));
+  return s+block(250,103,66,58,25,230);
+}
+function rail(){
+  let s=grad('g2','#4a1d5e','#ff9a4a')+ci(275,118,34,'#ffe29a');
+  [[0,46,60],[42,30,84],[78,50,48],[130,34,74],[168,60,40],[232,36,66],[270,52,44],[326,34,88],[362,44,56]].forEach(([x,w,h])=>s+=`<rect x="${x}" y="${150-h}" width="${w}" height="${h}" fill="#5b2350"/>`);
+  s+=`<rect y="150" width="400" height="150" fill="#54333f"/>`;
+  for(let i=0;i<8;i++){const y=156+i*i*2.9,w=22+(y-150)*1.55;s+=`<rect x="${200-w}" y="${y}" width="${w*2}" height="${2+i*1.1}" fill="#33211f"/>`}
+  for(const k of[-1,-.36,.36,1])s+=pg([[200+k*18,150],[200+k*18+1.5,150],[200+k*215+7,300],[200+k*215-7,300]],'#d5cedb');
+  s+=pg([[196,92],[142,72],[142,262],[196,208]],'#a83327')+`<rect x="38" y="72" width="106" height="190" rx="12" fill="#e2503c"/><rect x="50" y="90" width="82" height="58" rx="7" fill="#1c2433"/><path d="M54 94h34l-22 50H54z" fill="#53637e"/><rect x="38" y="172" width="106" height="16" fill="#ffd9a8"/>`;
+  s+=ci(60,220,10,'#fff6b0')+ci(122,220,10,'#fff6b0');
+  for(let i=0;i<4;i++){const r=17-i*3.6,x=268-i*17,y=250-i*27;s+=ci(x,y,r,'#b67800')+ci(x,y,r*.76,'#ffd23f')}
+  return s;
+}
+function bull(){
+  let s=grad('g3','#0a2423','#1d6a4f');
+  [[-10,120],[40,165],[88,110],[308,130],[352,180],[400,125]].forEach(([x,h])=>s+=pg([[x-44,300],[x,300-h],[x+44,300]],'#08201d'));
+  [[52,60],[98,110],[320,56],[352,104],[30,150],[300,28],[372,150]].forEach(([x,y])=>s+=ci(x,y,3,'#ffe678'));
+  for(const a of[35,100,158,232,318])s+=`<g transform="translate(200 145) rotate(${a})"><rect x="80" y="-3" width="72" height="6" fill="#a8713a"/><path d="M130 0h26l-7-12h-26zM130 0h26l-7 12h-26z" fill="#ff5a4f"/></g>`;
+  ['#7a4a24','#f5f0e6','#2b2b33','#3a7bd5','#e2483d','#ffc93c'].forEach((c,i)=>s+=ci(200,145,i?100-i*17:96,c));
+  return s;
+}
+function reef(){
+  let s=grad('g4','#3fd0d8','#07607a');
+  s+='<path d="M60 0h50L40 300h-90zM230 0h40l-60 300h-80z" fill="#fff" opacity=".12"/><path d="M0 230q60-50 130-18t140-14 130 10v92H0z" fill="#0b6a80"/>';
+  const col=(x,y,h,c,l)=>`<rect x="${x}" y="${y}" width="58" height="${h}" rx="14" fill="${c}"/><rect x="${x-7}" y="${y?y:h-30}" width="72" height="30" rx="14" fill="${c}"/><rect x="${x+2}" y="${y?y+6:h-24}" width="38" height="6" rx="3" fill="${l}"/>`+[1,2].map(i=>ci(x+(i%2?18:40),y?y+30+i*26:h-30-i*26,6,l)).join('');
+  s+=col(300,0,92,'#f0617f','#ffb3c3')+col(300,196,110,'#f0617f','#ffb3c3')+col(28,226,90,'#f58c57','#ffd0b0');
+  s+='<rect y="280" width="400" height="20" fill="#e8c98a"/><ellipse cx="96" cy="146" rx="6" ry="25" fill="#8a3b12"/><rect x="150" y="82" width="44" height="34" rx="8" fill="#e58a1f"/><path d="M172 84V62h20" fill="none" stroke="#e58a1f" stroke-width="8"/><ellipse cx="170" cy="145" rx="72" ry="38" fill="#ffd23f"/><path d="M101 156q69 26 138 0-16 27-69 27t-69-27z" fill="#e9a21c"/>';
+  s+=ci(202,140,20,'#8a3b12')+ci(202,140,15,'#c8f4ff')+ci(156,140,15,'#8a3b12')+ci(156,140,10,'#c8f4ff')+ci(197,135,4,'#fff');
+  [[70,120,7],[52,96,5],[66,72,9],[40,54,4]].forEach(([x,y,r])=>s+=ci(x,y,r,'none','stroke="#fff" stroke-width="2.5"'));
+  return s;
+}
+function planet(){
+  let s=grad('g5','#0a1a33','#17607a');
+  for(let i=0;i<34;i++)s+=ci((i*97)%400,(i*61)%300,1+i%3*.7,'#fff',`opacity="${.4+i%4*.18}"`);
+  s+='<path d="M166 160L262 82" stroke="#fff" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round"/>';
+  s+=ci(80,262,112,'#ff8a5c')+'<g fill="#d9573b"><circle cx="50" cy="205" r="20"/><circle cx="118" cy="240" r="15"/><circle cx="70" cy="270" r="22"/></g><path d="M160 183a112 112 0 0 1-80 191V300h85q18-60-5-117z" fill="#d9573b" opacity=".6"/>';
+  s+='<path d="M246 92a88 24 -20 0 1 128-44" fill="none" stroke="#fff0a6" stroke-width="8"/>'+ci(312,70,46,'#ffd23f')+ci(296,58,10,'#dd9a16')+ci(328,86,13,'#dd9a16')+'<path d="M242 94a80 20 -20 0 0 138-50" fill="none" stroke="#fff0a6" stroke-width="8"/>';
+  s+='<g transform="translate(152 172) rotate(48) scale(7.5)"><path d="M-1.4-.4L0 4.4 1.4-.4z" fill="#ffd23f"/><rect x="-3.1" y="-5" width="6.2" height="3" rx=".8" fill="#ff5d6c"/><rect x="-2" y="-2" width="1.6" height="2.4" rx=".6" fill="#c9d3e2"/><rect x=".4" y="-2" width="1.6" height="2.4" rx=".6" fill="#c9d3e2"/><rect x="-2.2" y="-5.3" width="4.4" height="4.2" rx="1.3" fill="#fff"/><circle cy="-6.8" r="2.7" fill="#fff"/><ellipse cx=".3" cy="-6.8" rx="1.9" ry="1.5" fill="#173a5e"/><ellipse cx="-.3" cy="-7.3" rx=".7" ry=".4" fill="#8fe3ff"/></g>';
+  return s;
+}
+function iceb(){
+  let s=grad('g6','#2f6fae','#f7b8a8')+'<path d="M0 220l70-70 60 60 80-85 75 80 55-50 60 60v90H0z" fill="#d79fb0"/>';
+  for(let r=0;r<3;r++)for(let c=0;c<6;c++){if(r===2&&(c===2||c===3)||r===1&&c===3)continue;const x=c*67+2,y=12+r*36,h=196+r*7;
+    s+=`<rect x="${x}" y="${y}" width="62" height="31" rx="6" fill="hsl(${h} 70% 54%)"/><rect x="${x}" y="${y}" width="62" height="25" rx="6" fill="hsl(${h} 82% 72%)"/><rect x="${x+6}" y="${y+5}" width="26" height="4" rx="2" fill="#fff"/>`}
+  [[214,76,9],[238,62,7],[196,58,6],[226,98,6]].forEach(([x,y,r])=>s+=pg([[x,y-r],[x+r,y+r],[x-r,y+r*.4]],'#e4f7ff'));
+  s+='<rect y="274" width="400" height="26" fill="#eef7fd"/><ellipse cx="196" cy="222" rx="42" ry="58" fill="#1d2b44"/><ellipse cx="196" cy="234" rx="29" ry="42" fill="#fff"/>'+ci(185,202,5,'#1d2b44')+ci(207,202,5,'#1d2b44')+'<path d="M186 210h20l-10 13z" fill="#ff9d2e"/><path d="M110 252v18M282 252v18M84 272h210q22 0 20-24" stroke="#5b3320" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="80" y="236" width="232" height="22" rx="11" fill="#ff5d6c"/>';
+  return s+ci(262,136,15,'#fff')+ci(266,140,8,'#b9d4ea');
+}
+const GAMES=[
+  ['tower-drop','Tower drop','Tap to drop each block','towerdrop','#a3224a',tower],
+  ['railyard-rush','Railyard rush','Swipe or arrow keys to dodge trains','rr','#4a1d5e',rail],
+  ['bullseye-spin','Bullseye spin','Tap to shoot the spinning target','bs','#0c4536',bull],
+  ['reef-dive','Reef dive','Hold to rise, let go to sink','reefdive','#04566d',reef],
+  ['planet-hop','Planet hop','Tap to leap to the next planet','planethop','#12304f',planet],
+  ['ice-breaker','Ice breaker','Drag the sled to smash the ice','icebreaker','#235487',iceb]];
+$('games').innerHTML=GAMES.map(([id,n,how,k,c,art])=>`<a href="#${id}" style="--c:${c}"><div class="pic"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art()}</svg></div><div class="cap"><b>${n}</b><i data-k="${k}"></i><span>${how}</span></div></a>`).join('');
+
+let frame=null,scroll=0,lastId='';
+function bests(){for(const e of document.querySelectorAll('[data-k]')){let b=0;try{b=+localStorage.getItem(e.dataset.k+'-best')||0}catch(x){}e.textContent=b?'Best '+b:'';e.hidden=!b}}
+function route(){
+  const g=GAMES.find(g=>'#'+g[0]===location.hash);
+  if(frame){frame.remove();frame=null}
+  if(g&&$('play').hidden)scroll=scrollY;
+  $('play').hidden=!g;$('lobby').hidden=!!g;
+  document.title=g?g[1]:'Pocket arcade';
+  if(!g){bests();scrollTo(0,scroll);if(lastId)document.querySelector(`a[href="#${lastId}"]`).focus({preventScroll:true});return}
+  lastId=g[0];$('name').textContent=g[1];
+  const f=frame=document.createElement('iframe');f.title=g[1];f.allow='autoplay';f.src='games/'+g[0]+'.html';
+  f.onload=()=>{try{const t=document.documentElement.dataset.theme;if(t)f.contentDocument.documentElement.dataset.theme=t}catch(e){}f.contentWindow.focus()};
+  $('play').append(f);
+}
+$('back').onclick=()=>{location.hash='';if(!$('play').hidden)route()};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

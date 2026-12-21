@@ -25,7 +25,7 @@ canvas{display:block;width:100%;height:100%}
 #mute:focus-visible,#again:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mute svg{width:22px;height:22px}
 .panel{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:min(92vw,380px);text-align:center;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.3);transition:opacity .35s;pointer-events:none}
-.panel.hide{opacity:0}
+.panel.hide{opacity:0;visibility:hidden}
 .panel h1{font-size:clamp(40px,9vw,52px);line-height:1.05;margin:0 0 8px;font-weight:900}
 .panel p{margin:0 0 6px;font-size:17px;font-weight:500}
 #again{pointer-events:auto;margin-top:14px;font:700 18px Rubik,system-ui,sans-serif;padding:12px 28px;min-height:44px;border:0;border-radius:28px;background:#fff;color:#14161f;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2)}
@@ -53,7 +53,7 @@ canvas{display:block;width:100%;height:100%}
     <button id="again">Play again</button>
   </div>
 </div>
-<script src="haptics.js"></script>
+<script src="haptics.js" data-tap></script>
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -186,7 +186,7 @@ function act(){
   else if(mode==='play'&&mov)drop();
   else if(mode==='over'&&performance.now()-overAt>700)begin();
 }
-$('game').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();act()});
+$('game').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.pointerType==='mouse')e.preventDefault();act()});
 addEventListener('keydown',e=>{
   if(e.code==='Space'||e.code==='Enter'){
     if(e.target.tagName==='BUTTON'&&e.code==='Enter')return;

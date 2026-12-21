@@ -52,8 +52,8 @@ function kit(o){
   $('game').addEventListener('contextmenu',e=>e.preventDefault());
   $('go').onclick=$('again').onclick=()=>begin();
   $('mute').onclick=()=>{muted=!muted;setMute();store.set('arcade-muted',muted?'1':'0');$('mute').blur()};
-  $('game').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();window.focus();fingers.set(e.pointerId,e.clientX);o.move?.(G,e.clientX);
-    if(G.mode==='play'&&!trail){trail={id:e.pointerId,pts:[{x:e.clientX,y:e.clientY,t:performance.now()}]};try{$('game').setPointerCapture(e.pointerId)}catch(x){}}
+  $('game').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.pointerType==='mouse')e.preventDefault();window.focus();fingers.set(e.pointerId,e.clientX);o.move?.(G,e.clientX);
+    if(G.mode==='play'&&!trail){trail={id:e.pointerId,pts:[{x:e.clientX,y:e.clientY,t:performance.now()}]};if(o.swipe&&e.pointerType==='mouse')try{$('game').setPointerCapture(e.pointerId)}catch(x){}}
     press(e.clientX)});
   addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,e.clientX);o.move?.(G,e.clientX);
     if(trail&&trail.id===e.pointerId){const p=trail.pts;p.push({x:e.clientX,y:e.clientY,t:performance.now()});if(p.length>40)p.splice(1,1);if(G.mode==='play')o.drag?.(G,e.clientX-p[0].x,e.clientY-p[0].y)}});

@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button id="again">Try again</button>
   </div></div>
 </div>
-<script src="haptics.js"></script>
+<script src="haptics.js" data-tap></script>
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
@@ -182,7 +182,7 @@ function clearLevel(){
 }
 
 // ---------- input ----------
-$('game').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();shoot()});
+$('game').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.pointerType==='mouse')e.preventDefault();shoot()});
 addEventListener('keydown',e=>{if(e.code==='Space'||(e.code==='Enter'&&e.target.tagName!=='BUTTON')){e.preventDefault();if(!e.repeat)shoot()}});
 $('go').onclick=()=>begin();$('again').onclick=()=>begin();
 $('mute').onclick=()=>{muted=!muted;setMute();try{localStorage.setItem('arcade-muted',muted?'1':'0')}catch(e){}};

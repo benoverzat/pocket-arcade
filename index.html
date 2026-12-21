@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pocket arcade</title>
-<meta name="claude:search" content="An arcade of nine small games on one page: a coastal car racer, slime soccer, skee ball, a block stacker, a three-lane train runner, spinning-target archery, a hold-to-rise submarine game, a planet-to-planet jumper and an ice-block brick breaker. Pick an illustrated poster to play with a tap, mouse or keyboard; best scores show on each poster. A mini-games hub with bright full-bleed poster art.">
+<meta name="claude:search" content="An arcade of ten small games on one page: a car racer, slime soccer, skee ball, fruit merging, a block stacker, a three-lane train runner, spinning-target archery, a hold-to-rise submarine game, a planet-to-planet jumper and an ice-block brick breaker. Pick an illustrated poster to play with a tap, mouse or keyboard; best scores show on each poster. A mini-games hub with bright full-bleed poster art.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2b1330);--ink:light-dark(#2b1330,#ffe9a8)}
@@ -17,7 +17,6 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;padding:20p
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:900;margin:0}
 header p{margin:0}
 #games{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(250px,1fr)}
-#games a:first-child{grid-column:span 2}
 #vibe{margin-left:auto;font:700 15px Rubik,system-ui,sans-serif;min-height:44px;padding:0 18px;border:2px solid;border-radius:22px;background:none;color:inherit;cursor:pointer}
 #vibe:focus-visible{outline:3px solid;outline-offset:2px}
 #games a{display:flex;flex-direction:column;color:#fff;text-decoration:none;overflow:hidden;background:var(--c)}
@@ -39,8 +38,8 @@ header p{margin:0}
 #play iframe{flex:1;width:100%;border:0;display:block}
 [hidden]{display:none!important}
 @media(max-width:1700px){.cap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:1080px){#games{grid-template-columns:repeat(3,minmax(0,1fr))}#games a:first-child{grid-column:auto}}
-@media(max-width:620px){#games a:first-child{grid-column:span 2}#games{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(218px,1fr)}.cap{padding:10px 12px 12px;grid-template-columns:minmax(0,1fr)}.cap span{font-size:14px;line-height:1.3}.cap i{font-size:14px}}
+@media(max-width:1080px){#games{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(290px,1fr)}#games a:is(:nth-child(1),:nth-child(4)){grid-column:span 2}}
+@media(max-width:620px){#games a:is(:nth-child(1),:nth-child(4)){grid-column:auto}#games{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(218px,1fr)}.cap{padding:10px 12px 12px;grid-template-columns:minmax(0,1fr)}.cap span{font-size:14px;line-height:1.3}.cap i{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#games svg{transition:none}}
 </style>
 </head>
@@ -144,17 +143,28 @@ function skee(){
   s+='<path d="M94 214h212l44 86H50z" fill="#3a1a14"/><path d="M106 224q94-20 188 0l38 76H68z" fill="#d99a52"/><path d="M144 220l-22 80M181 215l-7 85M219 215l7 85M256 220l22 80" stroke="#c07f3a" stroke-width="2.5"/>';
   return s+'<ellipse cx="206" cy="284" rx="25" ry="7" fill="#8a5426"/>'+ci(200,262,24,'#7b3fc4')+ci(192,253,8,'#c9a4f2');
 }
+function fruits(){
+  let s='<rect width="640" height="320" fill="#ff9477"/>'+[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*90}" width="45" height="320" fill="#ffa78c"/>`).join('')+'<rect x="112" y="84" width="416" height="236" fill="#fff1d6"/>';
+  const face=(x,y,r)=>ci(x-r*.3,y+r*.05,r*.1,'#3a1626')+ci(x+r*.3,y+r*.05,r*.1,'#3a1626')+`<path d="M${x-r*.15} ${y+r*.2}q${r*.15} ${r*.18} ${r*.3} 0" stroke="#3a1626" stroke-width="${r*.07}" fill="none" stroke-linecap="round"/><ellipse cx="${x-r*.46}" cy="${y-r*.5}" rx="${r*.2}" ry="${r*.11}" fill="#fff" opacity=".6" transform="rotate(-40 ${x-r*.46} ${y-r*.5})"/>`;
+  const leaf=(x,y,l,a)=>`<path d="M0 0q${l/2} ${-l*.36} ${l} 0q${-l/2} ${l*.36} ${-l} 0z" fill="#4cae4f" transform="translate(${x} ${y}) rotate(${a})"/>`;
+  const f=(x,y,r,a,b,x2='')=>ci(x,y,r,b)+`<circle cx="${x-r*.07}" cy="${y-r*.08}" r="${r*.92}" fill="${a}"/>`+x2+face(x,y,r);
+  const w=(x,y,r)=>[-.62,-.2,.22,.64].map(q=>`<path d="M${x+q*r*.45} ${y-r*.88}q${q*r*.9} ${r*.88} 0 ${r*1.76}" stroke="#17552b" stroke-width="${r*.13}" fill="none"/>`).join('');
+  s+=f(212,222,98,'#3fa34d','#23743a',w(212,222,98))+leaf(372,178,34,-24)+f(368,246,72,'#ffab8a','#f07f6a')+leaf(482,188,28,-24)+f(478,238,49,'#7ac943','#539e28');
+  s+=leaf(330,122,24,-20)+f(326,146,29,'#ff9a2e','#e07412')+f(425,162,25,'#8b4bc9','#66309c')+f(488,300,22,'#5673e0','#3a50b0')+leaf(384,26,26,-20)+f(380,52,29,'#ff9a2e','#e07412')+'<path d="M366 90l-14 22" stroke="#7a3222" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>';
+  return s+'<rect x="98" y="78" width="16" height="250" rx="5" fill="#b8672f"/><rect x="526" y="78" width="16" height="250" rx="5" fill="#b8672f"/>';
+}
 const GAMES=[
   ['turbo-coast','Turbo coast','Race the clock and pass every car: hold left or right to steer','turbocoast','#0d3b5c',racer,'0 0 640 320'],
   ['slime-soccer','Slime soccer','Move and jump to head the ball in','slimesoccer','#14603a',soccer],
   ['skee-ball','Skee ball','Hold for power, let go to roll','skeeball','#8a1a40',skee],
+  ['fruit-merge','Fruit merge','Drop fruit and join matching pairs','fruitmerge','#a8451c',fruits,'0 0 640 320'],
   ['tower-drop','Tower drop','Tap to drop each block','towerdrop','#a3224a',tower],
   ['railyard-rush','Railyard rush','Swipe or arrow keys to dodge trains','rr','#4a1d5e',rail],
   ['bullseye-spin','Bullseye spin','Tap to shoot the spinning target','bs','#0c4536',bull],
   ['reef-dive','Reef dive','Hold to rise, let go to sink','reefdive','#04566d',reef],
   ['planet-hop','Planet hop','Tap to leap to the next planet','planethop','#12304f',planet],
   ['ice-breaker','Ice breaker','Drag the sled to smash the ice','icebreaker','#235487',iceb]];
-$('games').innerHTML=GAMES.map(([id,n,how,k,c,art,vb])=>`<a href="#${id}" style="--c:${c}"><div class="pic"><svg viewBox="${vb||'0 0 400 300'}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art()}</svg></div><div class="cap"><b>${n}</b><i data-k="${k}"></i><span>${how}</span></div></a>`).join('');
+$('games').innerHTML=GAMES.map(([id,n,how,k,c,art,vb])=>`<a href="#${id}" style="--c:${c}"><div class="pic"><svg viewBox="${vb||'0 0 400 300'}" preserveAspectRatio="xMid${vb?'YMax':'YMid'} slice" aria-hidden="true">${art()}</svg></div><div class="cap"><b>${n}</b><i data-k="${k}"></i><span>${how}</span></div></a>`).join('');
 
 let frame=null,scroll=0,lastId='';
 function bests(){for(const e of document.querySelectorAll('[data-k]')){let b=0;try{b=+localStorage.getItem(e.dataset.k+'-best')||0}catch(x){}e.textContent=b?'Best '+b:'';e.hidden=!b}}

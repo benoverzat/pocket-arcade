@@ -2,17 +2,24 @@
 // each small step moves them, pushes overlaps apart, then reads the velocity back from the movement.
 const RAD=[3.7,4.9,6.2,7.6,9.2,11.2,13.4,15.8,18.6,21.6,25],NAMES=['Blueberry','Cherry','Strawberry','Plum','Tangerine','Apple','Lemon','Peach','Pineapple','Melon','Watermelon'];
 const TOPY=40,LINE=46,FLOOR=140,HOLD=30,TALL=154;
+const SLOP=10; // a finger that travels further than this many pixels is dragging, not tapping
+let grab=0,from=null,dragged=false,mouse=false;
 let S=1,OX=0,OY=0,fruits,aim,held,next,wait,drops,juice=[],danger,pops=[];
 const pick=()=>Math.floor(Math.random()*Math.min(5,2+drops/4));
 const R=f=>RAD[f.k]*f.g;
 
 const game=kit({key:'fruitmerge',title:'Fruit merge',
-  lines:['Drop fruit into the crate. Two of the same join into a bigger one.','Work your way up from blueberries to a watermelon, and keep the pile below the line.','Drag to aim and let go to drop, or use ← → and Space.'],
+  lines:['Drop fruit into the crate. Two of the same join into a bigger one.','Work your way up from blueberries to a watermelon, and keep the pile below the line.','Drag to move the fruit, then tap anywhere to drop it. With a mouse, point and click, or use ← → and Space.'],
   resize(G){S=Math.min(G.W/109,(G.H-128)/(TALL-20));OX=(G.W-100*S)/2;OY=128-20*S+(G.H-128-(TALL-20)*S)/2},
   reset(){fruits=[];aim=50;drops=0;held=0;next=0;wait=0;juice=[];pops=[];danger=0},
-  move(G,x){if(G.mode==='play')aim=(x-OX)/S},
-  release(G){
-    if(G.mode!=='play'||wait>0)return;
+  move(G,x,type){mouse=type==='mouse';if(G.mode==='play'&&mouse)aim=(x-OX)/S}, // a mouse points; a finger drags from wherever it lands
+  press(G,x,key){grab=aim;from=null;dragged=!key&&fingers.size>1},
+  drag(G,dx,dy){
+    if(from===null&&Math.hypot(dx,dy)>SLOP){from=dx;dragged=true}
+    if(from!==null&&!mouse)aim=grab+(dx-from)/S;
+  },
+  release(G,key,lost){
+    if(G.mode!=='play'||wait>0||dragged||lost)return;
     const r=RAD[held];fruits.push({k:held,x:clamp(aim,r,100-r)+rand(-.05,.05),y:HOLD,vx:0,vy:20,a:rand(-.3,.3),g:1,age:0,over:0});
     drops++;held=next;next=pick();wait=.5;buzz('tick');G.tone(300,.1,'sine',.08,180);
   },

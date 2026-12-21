@@ -40,7 +40,7 @@ function kit(o){
     if(G.mode==='play'){held=true;o.press?.(G,x,key)}
     else if(G.mode==='start'||performance.now()-overAt>700)begin();
   }
-  function release(key=false){if(held){held=false;o.release?.(G,key===true)}}
+  function release(key=false,lost=false){if(held){held=false;o.release?.(G,key===true,lost)}}
   function swiped(e){
     if(!trail||trail.id!==e.pointerId)return;
     const p=trail.pts,end=p[p.length-1],now=performance.now();
@@ -52,13 +52,13 @@ function kit(o){
   $('game').addEventListener('contextmenu',e=>e.preventDefault());
   $('go').onclick=$('again').onclick=()=>begin();
   $('mute').onclick=()=>{muted=!muted;setMute();store.set('arcade-muted',muted?'1':'0');$('mute').blur()};
-  $('game').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.pointerType==='mouse')e.preventDefault();window.focus();fingers.set(e.pointerId,e.clientX);o.move?.(G,e.clientX);
+  $('game').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.pointerType==='mouse')e.preventDefault();window.focus();fingers.set(e.pointerId,e.clientX);o.move?.(G,e.clientX,e.pointerType);
     if(G.mode==='play'&&!trail){trail={id:e.pointerId,pts:[{x:e.clientX,y:e.clientY,t:performance.now()}]};if(o.swipe&&e.pointerType==='mouse')try{$('game').setPointerCapture(e.pointerId)}catch(x){}}
     press(e.clientX)});
-  addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,e.clientX);o.move?.(G,e.clientX);
+  addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,e.clientX);o.move?.(G,e.clientX,e.pointerType);
     if(trail&&trail.id===e.pointerId){const p=trail.pts;p.push({x:e.clientX,y:e.clientY,t:performance.now()});if(p.length>40)p.splice(1,1);if(G.mode==='play')o.drag?.(G,e.clientX-p[0].x,e.clientY-p[0].y)}});
-  const lift=e=>{fingers.delete(e.pointerId);swiped(e);release()};
-  addEventListener('pointerup',lift);addEventListener('pointercancel',lift);addEventListener('blur',()=>{release();fingers.clear();G.keys={}});
+  const lift=e=>{fingers.delete(e.pointerId);swiped(e);release(false,e.type==='pointercancel')};
+  addEventListener('pointerup',lift);addEventListener('pointercancel',lift);addEventListener('blur',()=>{release(false,true);fingers.clear();G.keys={}});
   addEventListener('keydown',e=>{
     G.keys[e.key]=true;
     if(e.key.startsWith('Arrow'))e.preventDefault();

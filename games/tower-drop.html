@@ -43,7 +43,7 @@ canvas{display:block;width:100%;height:100%}
   <div id="start" class="panel">
     <h1>Tower drop</h1>
     <p>Drop each sliding block onto the tower.</p>
-    <p class="hint">Overhang gets sliced off. Land it perfectly to keep your size.</p>
+    <p class="hint">Overhang gets sliced off. Line it up perfectly and it grows.</p>
     <p class="hint" style="margin-top:14px">Tap, click or press Space to start</p>
   </div>
   <div id="over" class="panel hide">
@@ -58,7 +58,7 @@ canvas{display:block;width:100%;height:100%}
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-const BASE=100,H=22,TOL=3.5,REACH=BASE*1.35;
+const BASE=100,GROW=4,MAX=BASE*1.2,H=22,TOL=3.5,REACH=BASE*1.35;
 const CO=Math.cos(Math.PI/6),SI=Math.sin(Math.PI/6);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=0,HH=0,dpr=1,k=1,kT=1,camY=0,camT=0;
@@ -147,7 +147,7 @@ function drop(){
   }
   if(Math.abs(delta)<=TOL){
     m[a]=t[a];combo++;buzz('good');
-    if(combo>=4){const g=Math.min(6,BASE-m[sz]);m[sz]+=g}
+    m.w=Math.min(MAX,m.w+GROW);m.d=Math.min(MAX,m.d+GROW);
     fx.push({b:{...m},t:0});
     sound(392*Math.pow(2,Math.min(combo-1,14)/12),.25,'sine',.22);
   }else{

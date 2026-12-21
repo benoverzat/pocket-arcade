@@ -2,6 +2,7 @@
 // A game calls kit({...}) with reset / update / draw and optional press / release / move / resize.
 const $=id=>document.getElementById(id),TAU=Math.PI*2;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fingers=new Map(); // every finger on the board and its x, for games with held zones
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 function kit(o){
@@ -23,9 +24,9 @@ function kit(o){
         if(slide)s.frequency.exponentialRampToValueAtTime(slide,t+d);
         g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g).connect(actx.destination);s.start(t);s.stop(t+d)}catch(e){}
     },
-    end(why){
+    end(why,feel='crash'){
       if(G.mode!=='play')return;
-      G.mode='over';overAt=performance.now();G.tone(110,.45,'sawtooth',.12,60);
+      G.mode='over';overAt=performance.now();buzz(feel);feel==='good'?G.tone(523,.4,'triangle',.14,1046):G.tone(110,.45,'sawtooth',.12,60);
       const nb=G.score>G.best;if(nb){G.best=G.score;store.set(o.key+'-best',G.best)}
       $('why').textContent=why;$('final').textContent=G.score;$('fb').textContent=nb?'New best!':'Best '+G.best;
       showBest();setTimeout(()=>{if(G.mode==='over')$('over').classList.remove('hide')},700);
@@ -39,11 +40,13 @@ function kit(o){
     else if(G.mode==='start'||performance.now()-overAt>700)begin();
   }
   function release(){if(held){held=false;o.release?.(G)}}
+  $('game').addEventListener('contextmenu',e=>e.preventDefault());
   $('go').onclick=$('again').onclick=()=>begin();
   $('mute').onclick=()=>{muted=!muted;setMute();store.set('arcade-muted',muted?'1':'0');$('mute').blur()};
-  $('game').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();window.focus();o.move?.(G,e.clientX);press(e.clientX)});
-  addEventListener('pointermove',e=>o.move?.(G,e.clientX));
-  addEventListener('pointerup',release);addEventListener('pointercancel',release);addEventListener('blur',()=>{release();G.keys={}});
+  $('game').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();window.focus();fingers.set(e.pointerId,e.clientX);o.move?.(G,e.clientX);press(e.clientX)});
+  addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,e.clientX);o.move?.(G,e.clientX)});
+  const lift=e=>{fingers.delete(e.pointerId);release()};
+  addEventListener('pointerup',lift);addEventListener('pointercancel',lift);addEventListener('blur',()=>{release();fingers.clear();G.keys={}});
   addEventListener('keydown',e=>{
     G.keys[e.key]=true;
     if(e.key.startsWith('Arrow'))e.preventDefault();

@@ -15,7 +15,7 @@ const game=kit({key:'planethop',title:'Planet hop',
   reset(){planets=[];made=0;for(let i=0;i<4;i++)addPlanet();man={a:-Math.PI/2+1.2,air:false,x:0,y:0,vx:0,vy:0};dust=[];cam={x:0,y:planets[0].y-26};fuseMax=0;fuse=0;fell=0},
   press(G){
     if(man.air)return;
-    const p=planets[0];man.air=true;man.t=0;man.x=p.x+Math.cos(man.a)*(p.r+2);man.y=p.y+Math.sin(man.a)*(p.r+2);
+    const p=planets[0];buzz('tick');man.air=true;man.t=0;man.x=p.x+Math.cos(man.a)*(p.r+2);man.y=p.y+Math.sin(man.a)*(p.r+2);
     man.vx=Math.cos(man.a)*125;man.vy=Math.sin(man.a)*125;puff(man.x,man.y,p.c[2]);G.tone(330,.18,'triangle',.12,700);
   },
   update(G,dt){
@@ -33,7 +33,7 @@ const game=kit({key:'planethop',title:'Planet hop',
           if(Math.hypot(dx,dy)<p.r+2){
             const v=Math.hypot(man.vx,man.vy),miss=Math.abs(dx*man.vy-dy*man.vx)/v; // how far the flight line passes from the centre
             const perfect=miss<p.r*.3;let pts=perfect?2:1;if(i>1)pts+=3*(i-1);
-            G.add(pts);G.note(i>1?'Skipped a planet +'+pts:perfect?'Dead centre +2':'');
+            G.add(pts);buzz(perfect||i>1?'good':'tap');G.note(i>1?'Skipped a planet +'+pts:perfect?'Dead centre +2':'');
             G.tone(perfect?660:440,.2,'sine',.15,perfect?990:520);puff(man.x,man.y,p.c[2]);
             man.air=false;man.a=Math.atan2(dy,dx);planets.splice(0,i);while(planets.length<4)addPlanet();
             fuseMax=made>8?Math.max(6.5-(made-8)*.09,3.6):0;fuse=fuseMax;break;

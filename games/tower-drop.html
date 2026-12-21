@@ -53,6 +53,7 @@ canvas{display:block;width:100%;height:100%}
     <button id="again">Play again</button>
   </div>
 </div>
+<script src="haptics.js"></script>
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -142,15 +143,15 @@ function drop(){
   const t=top(),m=mov,a=m.axis,sz=a==='x'?'w':'d';
   const delta=m[a]-t[a],over=t[sz]-Math.abs(delta);
   if(over<=0){
-    debris.push({...m,vy:0});mov=null;end();sound(110,.4,'sawtooth',.12);return;
+    debris.push({...m,vy:0});mov=null;end();buzz('crash');sound(110,.4,'sawtooth',.12);return;
   }
   if(Math.abs(delta)<=TOL){
-    m[a]=t[a];combo++;
+    m[a]=t[a];combo++;buzz('good');
     if(combo>=4){const g=Math.min(6,BASE-m[sz]);m[sz]+=g}
     fx.push({b:{...m},t:0});
     sound(392*Math.pow(2,Math.min(combo-1,14)/12),.25,'sine',.22);
   }else{
-    combo=0;
+    combo=0;buzz('tap');
     const nb={...m};nb[sz]=over;nb[a]=t[a]+delta/2;
     const cut=Math.abs(delta),piece={...m,vy:0};
     piece[sz]=cut;piece[a]=nb[a]+Math.sign(delta)*(over+cut)/2;

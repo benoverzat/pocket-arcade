@@ -18,7 +18,7 @@ const game=kit({key:'reefdive',title:'Reef dive',
     sub={x:Math.min(30,VW*.27),y:46,vy:0,tilt:0};cols=[];cols.made=0;pearls=[];holding=false;wreck=0;mid=48;
     nextX=VW+22;while(nextX<VW+120)addCol(G);
   },
-  press(G){holding=true;if(G.mode==='play')G.tone(260,.08,'sine',.05,340)},
+  press(G){holding=true;if(G.mode==='play')buzz('tick'),G.tone(260,.08,'sine',.05,340)},
   release(){holding=false},
   update(G,dt){
     if(G.mode==='start'){sub.y=46+Math.sin(performance.now()/700)*3;travel+=dt*14;return}
@@ -32,14 +32,14 @@ const game=kit({key:'reefdive',title:'Reef dive',
     nextX-=mv;for(const c of cols)c.x-=mv;for(const p of pearls)p.x-=mv;
     while(nextX<VW+120)addCol(G);
     for(const c of cols){
-      if(!c.done&&c.x+CW/2<sub.x-4){c.done=1;G.add(1);G.tone(520,.1,'triangle',.09)}
+      if(!c.done&&c.x+CW/2<sub.x-4){c.done=1;buzz('tap');G.add(1);G.tone(520,.1,'triangle',.09)}
       for(const dx of[-2.6,2.6]){ // two circles make a capsule-shaped hull
         const px=sub.x+dx,nx=clamp(px,c.x-CW/2,c.x+CW/2);
         const hit=y=>Math.hypot(px-nx,sub.y-y)<2.7;
         if(hit(Math.min(sub.y,c.top))||hit(Math.max(sub.y,c.bot))){for(let i=0;i<14;i++)bubble(sub.x+rand(-4,4),sub.y+rand(-3,3));sub.vy=-8;G.end('Bumped the coral!');return}
       }
     }
-    for(const p of pearls)if(Math.hypot(p.x-sub.x,p.y-sub.y)<6){p.got=1;G.add(2);G.note('Pearl +2');G.tone(880,.2,'sine',.12,1320)}
+    for(const p of pearls)if(Math.hypot(p.x-sub.x,p.y-sub.y)<6){p.got=1;buzz('good');G.add(2);G.note('Pearl +2');G.tone(880,.2,'sine',.12,1320)}
     pearls=pearls.filter(p=>!p.got&&p.x>-10);
     const made=cols.made;cols=cols.filter(c=>c.x>-15);cols.made=made;
     stepBubbles(dt,mv);

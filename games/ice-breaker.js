@@ -17,7 +17,7 @@ const game=kit({key:'icebreaker',title:'Ice breaker',
   resize(G){S=Math.min(G.W,G.H*.78)/100;OX=(G.W-100*S)/2;VH=G.H/S},
   reset(){level=1;lives=3;wide=0;sled={x:50};fish=[];shards=[];build();serve()},
   move(G,x){if(G.mode==='play')moveTo((x-OX)/S)},
-  press(G){if(!ready)return;ready=false;const a=rand(-.45,.45),v=spd();balls[0].vx=Math.sin(a)*v;balls[0].vy=-Math.cos(a)*v;G.tone(420,.1,'triangle',.1)},
+  press(G){if(!ready)return;ready=false;buzz('tick');const a=rand(-.45,.45),v=spd();balls[0].vx=Math.sin(a)*v;balls[0].vy=-Math.cos(a)*v;G.tone(420,.1,'triangle',.1)},
   update(G,dt){
     for(const s of shards){s.vy+=160*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt}shards=shards.filter(s=>s.t>0);
     if(G.mode!=='play')return;
@@ -27,11 +27,11 @@ const game=kit({key:'icebreaker',title:'Ice breaker',
     for(let i=0;i<5;i++)for(const b of balls)step(G,b,dt/5);
     balls=balls.filter(b=>b.y<VH+4);
     for(const f of fish){f.y+=30*dt;if(f.y>sledY()-2&&f.y<sledY()+5&&Math.abs(f.x-sled.x)<sledW()/2+2){
-      f.got=1;G.add(5);G.tone(780,.2,'sine',.14,1170);
+      f.got=1;buzz('good');G.add(5);G.tone(780,.2,'sine',.14,1170);
       if(f.kind==='wide'){wide=12;G.note('Longer sled')}else{const a=rand(-.6,.6),v=spd();balls.push({x:sled.x,y:sledY()-R-1,vx:Math.sin(a)*v,vy:-Math.cos(a)*v});G.note('Extra snowball')}}}
     fish=fish.filter(f=>!f.got&&f.y<VH+5);
-    if(!blocks.length){level++;G.add(10);G.note('Level '+level);G.tone(523,.3,'triangle',.14,1046);fish=[];build();serve();return}
-    if(!balls.length){lives--;if(lives<=0){G.end('Out of snowballs!');return}wide=0;G.tone(200,.3,'triangle',.12,90);G.note(lives===1?'Last snowball':lives+' snowballs left');serve()}
+    if(!blocks.length){level++;G.add(10);buzz('good');G.note('Level '+level);G.tone(523,.3,'triangle',.14,1046);fish=[];build();serve();return}
+    if(!balls.length){lives--;if(lives<=0){G.end('Out of snowballs!');return}wide=0;buzz('crash');G.tone(200,.3,'triangle',.12,90);G.note(lives===1?'Last snowball':lives+' snowballs left');serve()}
   },
   draw(G,c){
     const{W,H}=G,g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2f6fae');g.addColorStop(1,'#f7b8a8');
@@ -57,7 +57,7 @@ function step(G,b,dt){
   if(b.x<R){b.x=R;b.vx=Math.abs(b.vx)}if(b.x>100-R){b.x=100-R;b.vx=-Math.abs(b.vx)}if(b.y<R){b.y=R;b.vy=Math.abs(b.vy)}
   const sy=sledY(),w=sledW()/2;
   if(b.vy>0&&b.y>sy-R&&b.y<sy+3&&Math.abs(b.x-sled.x)<w+R){
-    const a=clamp((b.x-sled.x)/w,-1,1)*1.05,v=spd();b.vx=Math.sin(a)*v;b.vy=-Math.cos(a)*v;b.y=sy-R;G.tone(300,.07,'triangle',.09);
+    const a=clamp((b.x-sled.x)/w,-1,1)*1.05,v=spd();b.vx=Math.sin(a)*v;b.vy=-Math.cos(a)*v;b.y=sy-R;buzz('tick');G.tone(300,.07,'triangle',.09);
   }
   for(const k of blocks){
     const nx=clamp(b.x,k.x,k.x+k.w),ny=clamp(b.y,k.y,k.y+k.h),dx=b.x-nx,dy=b.y-ny;
@@ -65,7 +65,7 @@ function step(G,b,dt){
     if(Math.abs(dx)>Math.abs(dy)){b.vx=Math.abs(b.vx)*Math.sign(dx);b.x=nx+Math.sign(dx)*R}
     else{const s=Math.sign(dy)||-Math.sign(b.vy);b.vy=Math.abs(b.vy)*s;b.y=(s>0?k.y+k.h:k.y)+s*R}
     const v=spd();if(Math.abs(b.vy)<v*.25){b.vy=v*.25*(Math.sign(b.vy)||1);b.vx=Math.sign(b.vx||1)*Math.sqrt(v*v-b.vy*b.vy)}
-    k.hp--;for(let i=0;i<(k.hp?3:9);i++)shards.push({x:rand(k.x,k.x+k.w),y:k.y+k.h/2,vx:rand(-30,30),vy:rand(-45,10),r:rand(.5,1.5),t:rand(.4,.8)});
+    k.hp--;buzz('tap');for(let i=0;i<(k.hp?3:9);i++)shards.push({x:rand(k.x,k.x+k.w),y:k.y+k.h/2,vx:rand(-30,30),vy:rand(-45,10),r:rand(.5,1.5),t:rand(.4,.8)});
     if(k.hp>0)G.tone(620,.06,'square',.04);
     else{G.add(1);G.tone(900+Math.random()*300,.09,'triangle',.1);blocks.splice(blocks.indexOf(k),1);if(k.fish)fish.push({x:k.x+k.w/2,y:k.y+k.h/2,kind:k.fish})}
     break;

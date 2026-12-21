@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pocket arcade</title>
-<meta name="claude:search" content="An arcade of six small games on one page: a block stacker, a three-lane train runner, spinning-target archery, a hold-to-rise submarine game, a planet-to-planet jumper and an ice-block brick breaker. Pick an illustrated poster to play with a tap, mouse or keyboard; best scores show on each poster. A mini-games hub with bright full-bleed poster art.">
+<meta name="claude:search" content="An arcade of nine small games on one page: a coastal car racer, slime soccer, skee ball, a block stacker, a three-lane train runner, spinning-target archery, a hold-to-rise submarine game, a planet-to-planet jumper and an ice-block brick breaker. Pick an illustrated poster to play with a tap, mouse or keyboard; best scores show on each poster. A mini-games hub with bright full-bleed poster art.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2b1330);--ink:light-dark(#2b1330,#ffe9a8)}
@@ -16,7 +16,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Rubik,syst
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;padding:20px max(16px,3vw) 16px}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:900;margin:0}
 header p{margin:0}
-#games{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(250px,1fr)}
+#games{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(250px,1fr)}
+#games a:first-child{grid-column:span 2}
+#vibe{margin-left:auto;font:700 15px Rubik,system-ui,sans-serif;min-height:44px;padding:0 18px;border:2px solid;border-radius:22px;background:none;color:inherit;cursor:pointer}
+#vibe:focus-visible{outline:3px solid;outline-offset:2px}
 #games a{display:flex;flex-direction:column;color:#fff;text-decoration:none;overflow:hidden;background:var(--c)}
 #games .pic{flex:1;position:relative;overflow:hidden;min-height:0}
 #games svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .35s}
@@ -35,18 +38,21 @@ header p{margin:0}
 #name{font-weight:700;opacity:.8}
 #play iframe{flex:1;width:100%;border:0;display:block}
 [hidden]{display:none!important}
-@media(max-width:620px){#games{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(218px,1fr)}.cap{padding:10px 12px 12px;grid-template-columns:minmax(0,1fr)}.cap span{font-size:14px;line-height:1.3}.cap i{font-size:14px}}
+@media(max-width:1700px){.cap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1080px){#games{grid-template-columns:repeat(3,minmax(0,1fr))}#games a:first-child{grid-column:auto}}
+@media(max-width:620px){#games a:first-child{grid-column:span 2}#games{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(218px,1fr)}.cap{padding:10px 12px 12px;grid-template-columns:minmax(0,1fr)}.cap span{font-size:14px;line-height:1.3}.cap i{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#games svg{transition:none}}
 </style>
 </head>
 <body>
 <main id="lobby">
-  <header><h1>Pocket arcade</h1><p>Pick a game. Best scores are kept in this browser.</p></header>
+  <header><h1>Pocket arcade</h1><p>Pick a game. Best scores are kept in this browser.</p><button id="vibe" hidden></button></header>
   <div id="games"></div>
 </main>
 <section id="play" hidden>
   <nav><button id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>All games</button><span id="name"></span></nav>
 </section>
+<script src="games/haptics.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),C=Math.cos,N=Math.sin;
@@ -109,14 +115,46 @@ function iceb(){
   s+='<rect y="274" width="400" height="26" fill="#eef7fd"/><ellipse cx="196" cy="222" rx="42" ry="58" fill="#1d2b44"/><ellipse cx="196" cy="234" rx="29" ry="42" fill="#fff"/>'+ci(185,202,5,'#1d2b44')+ci(207,202,5,'#1d2b44')+'<path d="M186 210h20l-10 13z" fill="#ff9d2e"/><path d="M110 252v18M282 252v18M84 272h210q22 0 20-24" stroke="#5b3320" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="80" y="236" width="232" height="22" rx="11" fill="#ff5d6c"/>';
   return s+ci(262,136,15,'#fff')+ci(266,140,8,'#b9d4ea');
 }
+function racer(){
+  let s='<defs><linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#22a7dd"/><stop offset="1" stop-color="#ffe3b3"/></linearGradient></defs><rect width="640" height="320" fill="url(#g7)"/>'+ci(470,92,40,'#fff3c4');
+  s+='<rect y="150" width="640" height="24" fill="#1487b8"/><path d="M0 158q70-54 150-30t130 32v14H0z" fill="#3d9a7c"/><rect y="172" width="640" height="148" fill="#f1cf86"/>';
+  s+='<path d="M352 172q-40 30 10 58t170 90H60q180-60 220-92t62-56z" fill="#f7f3ea"/><path d="M351 172q-38 30 4 58t150 90H92q170-60 204-92t47-56z" fill="#4a4f5e"/><path d="M347 180q-24 24-22 44M322 240q-6 34-18 80" stroke="#fff" stroke-width="7" stroke-dasharray="26 18" fill="none"/>';
+  const palm=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0q12-50 2-104" stroke="#9a6236" stroke-width="10" fill="none"/>${[-160,-120,-65,-20,15,195].map(a=>`<path d="M2-104q28-22 62 4-34-8-62-4z" fill="#1f8a62" transform="rotate(${a} 2 -104)"/>`).join('')}</g>`;
+  s+=palm(110,236,1.15)+palm(548,250,1.35)+palm(238,186,.5)+palm(440,188,.55);
+  const car=(x,y,k,a,b)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="2" rx="62" ry="8" fill="#23262f" opacity=".5"/><rect x="-54" y="-20" width="22" height="22" rx="5" fill="#1b1d24"/><rect x="32" y="-20" width="22" height="22" rx="5" fill="#1b1d24"/><path d="M-34-40l10-24h48l10 24z" fill="${b}"/><path d="M-27-41l7-18h40l7 18z" fill="#bfeaff"/><rect x="-56" y="-42" width="112" height="32" rx="10" fill="${a}"/><rect x="-56" y="-20" width="112" height="10" rx="4" fill="${b}"/><rect x="-50" y="-36" width="24" height="10" rx="4" fill="#ffd9d0"/><rect x="26" y="-36" width="24" height="10" rx="4" fill="#ffd9d0"/></g>`;
+  return s+car(352,226,.5,'#ffd23f','#d99a12')+car(250,302,1.35,'#f0354b','#a81a35');
+}
+function soccer(){
+  let s=grad('g8','#1787a8','#ffe9a8')+'<path d="M0 120q200-46 400 0v100H0z" fill="#27566b"/>';
+  for(let r=0;r<3;r++)for(let i=0;i<22;i++)s+=ci(i*19+(r%2)*9,134+r*19,6,['#ff8a5c','#ffd23f','#f5f0e6','#58d6b0','#ff86a8'][(i*7+r*13)%5]);
+  s+='<rect y="184" width="400" height="24" fill="#f5f0e6"/>'+[0,1,2,3,4].map(i=>`<rect x="${i*84}" y="184" width="42" height="24" fill="#e5533d"/>`).join('')+'<rect y="208" width="400" height="92" fill="#3da34d"/><path d="M40 208h70l-30 92H-20zM200 208h70l40 92H200z" fill="#48b659"/><rect y="208" width="400" height="4" fill="#fff"/>';
+  const sl=(x,r,a,b,d)=>`<path d="M${x-r} 262a${r} ${r} 0 0 1 ${2*r} 0q0 8-8 8H${x-r+8}q-8 0-8-8z" fill="${a}"/><path d="M${x-r} 256q${r} 16 ${2*r} 0v6q0 8-8 8H${x-r+8}q-8 0-8-8z" fill="${b}"/>`+ci(x+d*r*.42,262-r*.55,r*.24,'#fff')+ci(x+d*r*.5,262-r*.63,r*.12,'#1b1530');
+  s+=sl(118,74,'#ff9a2e','#d56a10',1)+sl(302,60,'#3f7bff','#2450bf',-1);
+  const bx=214,by=112;s+=ci(bx,by,29,'#fff')+`<clipPath id="bl"><circle cx="${bx}" cy="${by}" r="29"/></clipPath><g clip-path="url(#bl)">`;
+  const pent=(x,y,r,o)=>pg([0,1,2,3,4].map(n=>[x+C(n*1.2566+o)*r,y+N(n*1.2566+o)*r]),'#1b1530');
+  s+=pent(bx,by,10.5,.3);for(let i=0;i<5;i++)s+=pent(bx+C(i*1.2566+.3)*28,by+N(i*1.2566+.3)*28,10.5,.3+3.14);
+  return s+'</g>';
+}
+function skee(){
+  let s='<rect width="400" height="300" fill="#5c0f2c"/>'+[0,1,2,3,4,5].map(i=>`<rect x="${i*70}" width="35" height="300" fill="#6f1536"/>`).join('');
+  s+='<rect x="66" y="10" width="268" height="212" rx="14" fill="#0f6f78"/><rect x="84" y="28" width="232" height="190" rx="6" fill="#f2dcae"/>';
+  for(let i=0;i<14;i++)s+=ci(78+i*18.8,19,4,i%3?'#ffe38a':'#c08a34');for(let i=1;i<10;i++)s+=ci(75,19+i*20,4,i%3?'#ffe38a':'#c08a34')+ci(325,19+i*20,4,i%3?'#ffe38a':'#c08a34');
+  const ring=(x,y,r,f,t)=>ci(x,y+3,r+2,'#a87b45')+ci(x,y,r,f)+ci(x,y,r-6,t?'#2a1020':'#f8ecd0')+(t?`<text x="${x}" y="${y+6}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="${t>50?14:18}" fill="#fff">${t}</text>`:'');
+  s+=ring(200,126,84,'#e9553f')+ring(200,166,29,'#2b8fb0',30)+ring(200,114,26,'#f29a2e',40)+ring(200,66,23,'#d6336c',50)+ring(110,56,19,'#0f6f78',100)+ring(290,56,19,'#0f6f78',100);
+  s+='<path d="M94 214h212l44 86H50z" fill="#3a1a14"/><path d="M106 224q94-20 188 0l38 76H68z" fill="#d99a52"/><path d="M144 220l-22 80M181 215l-7 85M219 215l7 85M256 220l22 80" stroke="#c07f3a" stroke-width="2.5"/>';
+  return s+'<ellipse cx="206" cy="284" rx="25" ry="7" fill="#8a5426"/>'+ci(200,262,24,'#7b3fc4')+ci(192,253,8,'#c9a4f2');
+}
 const GAMES=[
+  ['turbo-coast','Turbo coast','Race the clock and pass every car: hold left or right to steer','turbocoast','#0d3b5c',racer,'0 0 640 320'],
+  ['slime-soccer','Slime soccer','Move and jump to head the ball in','slimesoccer','#14603a',soccer],
+  ['skee-ball','Skee ball','Hold for power, let go to roll','skeeball','#8a1a40',skee],
   ['tower-drop','Tower drop','Tap to drop each block','towerdrop','#a3224a',tower],
   ['railyard-rush','Railyard rush','Swipe or arrow keys to dodge trains','rr','#4a1d5e',rail],
   ['bullseye-spin','Bullseye spin','Tap to shoot the spinning target','bs','#0c4536',bull],
   ['reef-dive','Reef dive','Hold to rise, let go to sink','reefdive','#04566d',reef],
   ['planet-hop','Planet hop','Tap to leap to the next planet','planethop','#12304f',planet],
   ['ice-breaker','Ice breaker','Drag the sled to smash the ice','icebreaker','#235487',iceb]];
-$('games').innerHTML=GAMES.map(([id,n,how,k,c,art])=>`<a href="#${id}" style="--c:${c}"><div class="pic"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art()}</svg></div><div class="cap"><b>${n}</b><i data-k="${k}"></i><span>${how}</span></div></a>`).join('');
+$('games').innerHTML=GAMES.map(([id,n,how,k,c,art,vb])=>`<a href="#${id}" style="--c:${c}"><div class="pic"><svg viewBox="${vb||'0 0 400 300'}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art()}</svg></div><div class="cap"><b>${n}</b><i data-k="${k}"></i><span>${how}</span></div></a>`).join('');
 
 let frame=null,scroll=0,lastId='';
 function bests(){for(const e of document.querySelectorAll('[data-k]')){let b=0;try{b=+localStorage.getItem(e.dataset.k+'-best')||0}catch(x){}e.textContent=b?'Best '+b:'';e.hidden=!b}}
@@ -133,6 +171,10 @@ function route(){
   $('play').append(f);
 }
 $('back').onclick=()=>{location.hash='';if(!$('play').hidden)route()};
+const vibeOn=()=>{try{return localStorage.getItem('arcade-haptics')!=='0'}catch(e){return true}};
+const vibeText=()=>{$('vibe').textContent='Vibration '+(vibeOn()?'on':'off');$('vibe').setAttribute('aria-pressed',vibeOn())};
+$('vibe').hidden=!window.canBuzz;vibeText();
+$('vibe').onclick=()=>{try{localStorage.setItem('arcade-haptics',vibeOn()?'0':'1')}catch(e){}vibeText();buzz('good')};
 addEventListener('hashchange',route);route();
 }
 </script>

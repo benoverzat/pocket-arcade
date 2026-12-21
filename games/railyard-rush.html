@@ -64,6 +64,7 @@ canvas{display:block;width:100%;height:100%}
     <button id="again">Run again</button>
   </div></div>
 </div>
+<script src="haptics.js"></script>
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
@@ -144,11 +145,11 @@ function lane(d){
   if(mode!=='play')return;
   const t=P.lane+d;if(t<-1||t>1)return;
   const tx=t*LW;
-  for(const o of objs)if(o.k==='train'&&Math.abs(o.x-tx)<.1&&o.z<.6&&o.z1>-.6){P.bump=.3;shake=.25;beep(120,.15,'square',.12);return}
-  P.lane=t;beep(520,.05,'sine',.06);
+  for(const o of objs)if(o.k==='train'&&Math.abs(o.x-tx)<.1&&o.z<.6&&o.z1>-.6){buzz('tap');P.bump=.3;shake=.25;beep(120,.15,'square',.12);return}
+  P.lane=t;buzz('tick');beep(520,.05,'sine',.06);
 }
-function jump(){if(mode!=='play')return;if(P.y<=0.001&&P.vy===0){P.vy=12;P.roll=0;beep(660,.12,'triangle',.1)}}
-function roll(){if(mode!=='play')return;if(P.y>0.01)P.vy=-26;P.roll=.7;beep(260,.1,'triangle',.1)}
+function jump(){if(mode!=='play')return;if(P.y<=0.001&&P.vy===0){P.vy=12;buzz('tick');P.roll=0;beep(660,.12,'triangle',.1)}}
+function roll(){if(mode!=='play')return;if(P.y>0.01)P.vy=-26;P.roll=.7;buzz('tick');beep(260,.1,'triangle',.1)}
 addEventListener('keydown',e=>{
   const k=e.key;
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(k))e.preventDefault();
@@ -191,7 +192,7 @@ function begin(){
   mode='play';['start','over','paused'].forEach(i=>$(i).classList.add('hide'));
 }
 function crash(msg){
-  mode='over';overAt=performance.now();shake=.5;beep(90,.5,'sawtooth',.15);
+  buzz('crash');mode='over';overAt=performance.now();shake=.5;beep(90,.5,'sawtooth',.15);
   const score=Math.floor(dist),nb=score>best;
   if(nb){best=score;try{localStorage.setItem('rr-best',best)}catch(e){}}
   $('why').textContent=msg;$('final').textContent=score;$('fc').textContent=coins;
@@ -221,7 +222,7 @@ function update(dt){
       if(o.k==='coin'&&magnet>0&&o.z<14&&o.z>-1){o.x+=(P.x-o.x)*Math.min(1,dt*10);o.y+=(P.y+.9-o.y)*Math.min(1,dt*10);o.z-=o.z*Math.min(1,dt*8);o.z1=o.z}
       if(Math.abs(o.x-P.x)<1&&Math.abs(o.z)<.7&&Math.abs(o.y-(P.y+.9))<1.3){
         o.dead=1;
-        if(o.k==='coin'){coins++;beep(1320,.08,'sine',.07)}else{magnet=10;beep(880,.3,'triangle',.12)}
+        if(o.k==='coin'){coins++;buzz('tick');beep(1320,.08,'sine',.07)}else{magnet=10;buzz('good');beep(880,.3,'triangle',.12)}
       }
       continue;
     }

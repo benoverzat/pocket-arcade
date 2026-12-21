@@ -65,6 +65,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button id="again">Try again</button>
   </div></div>
 </div>
+<script src="haptics.js"></script>
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
@@ -151,7 +152,7 @@ function impact(){
   const a=norm(Math.PI/2-L.rot);
   if(L.stuck.some(s=>angDiff(s.a,a)<GAP)){
     falling.push({x:CX,y:CY+R,ang:-Math.PI/2,vx:(Math.random()-.5)*260,vy:-300,vr:(Math.random()<.5?-1:1)*12});
-    flying=null;flash=.35;tone(1400,.25,'square',.08,500);tone(120,.4,'sawtooth',.1);
+    flying=null;flash=.35;buzz('crash');tone(1400,.25,'square',.08,500);tone(120,.4,'sawtooth',.1);
     mode='over';overAt=performance.now();
     const nb=score>best;if(nb){best=score;try{localStorage.setItem('bs-best',best)}catch(e){}}
     $('why').textContent='Arrow deflected!';$('final').textContent=score;$('fl').textContent='Reached level '+L.n+(stars?` · ${stars} star${stars>1?'s':''}`:'');
@@ -159,17 +160,17 @@ function impact(){
     setTimeout(()=>{if(mode==='over')$('over').classList.remove('hide')},800);
     return;
   }
-  L.stuck.push({a,w:1});L.left--;score++;flying=null;bump=1;
+  L.stuck.push({a,w:1});L.left--;score++;flying=null;buzz('tap');bump=1;
   for(let i=0;i<7;i++)chips.push({x:CX+(Math.random()-.5)*10,y:CY+R,vx:(Math.random()-.5)*300,vy:-80-Math.random()*220,life:.6,c:L.boss?'#9aa0ab':'#d9b27a'});
   tone(L.boss?220:170,.12,'triangle',.18,90);
   const si=L.stars.findIndex(s=>angDiff(s,a)<STAR_GAP);
-  if(si>=0){L.stars.splice(si,1);stars++;score+=3;tone(1046,.18,'sine',.12,1568);toast('+3 star')}
+  if(si>=0){L.stars.splice(si,1);stars++;score+=3;buzz('good');tone(1046,.18,'sine',.12,1568);toast('+3 star')}
   hud();
   if(!L.left)clearLevel();
   else setTimeout(()=>{draw=1},60);
 }
 function clearLevel(){
-  clearT=1.1;score+=L.boss?10:L.n>1?2:0;hud();
+  clearT=1.1;buzz('good');score+=L.boss?10:L.n>1?2:0;hud();
   tone(523,.12,'triangle',.12);setTimeout(()=>tone(784,.2,'triangle',.12),110);
   const n=8;
   for(let i=0;i<n;i++){const a0=L.rot+i*TAU/n,mid=a0+TAU/n/2;

@@ -188,16 +188,16 @@ function numbers(){
 }
 const GAMES=[
   ['number-run','Number run','Grab smaller numbers, dodge bigger ones','numberrun','#3b2596',numbers,'0 0 640 320'],
+  ['flap-happy','Sleigh happy','Fly Santa\'s sleigh past the candy canes','flaphappy','#14603a',flap],
   ['libbys-big-fizz',"Libby's Big Fizz",'Bounce up the fridge and grab Diet Cokes','libbysbigfizz','#a8142a',libby],
   ['slime-soccer','Slime soccer','Move and jump to head the ball in','slimesoccer','#14603a',soccer],
   ['basketball','Basketball','Swipe up to shoot before the buzzer','basketball','#1a3a78',hoops],
-  ['skee-ball','Skee ball','Swipe up to roll for the pockets','skeeball','#8a1a40',skee],
   ['fruit-merge','Fruit merge','Drop fruit and join matching pairs','fruitmerge','#a8451c',fruits,'0 0 640 320'],
   ['turbo-coast','Turbo coast','Race the clock and pass every car: hold left or right to steer','turbocoast','#0d3b5c',racer,'0 0 640 320'],
+  ['skee-ball','Skee ball','Swipe up to roll for the pockets','skeeball','#8a1a40',skee],
   ['tower-drop','Tower drop','Tap to drop each block','towerdrop','#a3224a',tower],
   ['railyard-rush','Railyard rush','Swipe or arrow keys to dodge trains','rr','#4a1d5e',rail],
   ['bullseye-spin','Bullseye spin','Tap to shoot the spinning target','bs','#0c4536',bull],
-  ['flap-happy','Flap happy','Fly Santa\'s sleigh past the candy canes','flaphappy','#14603a',flap],
   ['planet-hop','Planet hop','Tap to leap to the next planet','planethop','#12304f',planet],
   ['ice-breaker','Ice breaker','Drag the sled to smash the ice','icebreaker','#235487',iceb]];
 $('games').innerHTML=GAMES.map(([id,n,how,k,c,art,vb])=>`<a href="#${id}" style="--c:${c}"><div class="pic"><svg viewBox="${vb||'0 0 400 300'}" preserveAspectRatio="xMid${vb?'YMax':'YMid'} slice" aria-hidden="true">${art()}</svg></div><div class="cap"><b>${n}</b><i data-k="${k}"></i><span>${how}</span></div></a>`).join('');

@@ -6,7 +6,7 @@ const any=a=>a[Math.floor(Math.random()*a.length)];
 let S=1,VW=100,bird,poles,nextX,mid,made,way=0,waiting,feathers=[],flash=0;
 const speedFor=n=>Math.min(35+n*.28,46)*clamp(VW/80,.86,1),gapFor=n=>Math.max(33-n*.22,25);
 
-const game=kit({key:'flaphappy',title:'Flap happy',
+const game=kit({key:'flaphappy',title:'Sleigh happy',
   lines:['Tap to lift Santa\'s sleigh. Fly through the gaps between the candy canes.','Every gap is a point. Touch a candy cane or the snow and it\'s over.','Tap, click or press Space'],
   resize(G){S=G.H/100;VW=G.W/S},
   reset(G){bird={x:Math.min(28,VW*.28),y:45,vy:0,tilt:0,wing:0};poles=[];feathers=[];made=0;mid=46;nextX=VW+25;waiting=true;flash=0;fill()},

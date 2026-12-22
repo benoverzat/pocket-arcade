@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pocket arcade</title>
-<meta name="claude:search" content="An arcade of twelve small games on one page: a fizzy climbing game, a car racer, slime soccer, basketball, skee ball, fruit merging, a block stacker, a three-lane train runner, spinning-target archery, a tap-to-flap bird game, a planet-to-planet jumper and an ice-block brick breaker. Pick an illustrated poster to play with a tap, mouse or keyboard; best scores show on each poster. A mini-games hub with bright full-bleed poster art.">
+<meta name="claude:search" content="An arcade of thirteen small games on one page: a number-growing runner, a fizzy climbing game, a car racer, slime soccer, basketball, skee ball, fruit merging, a block stacker, a three-lane train runner, spinning-target archery, a tap-to-flap bird game, a planet-to-planet jumper and an ice-block brick breaker. Pick an illustrated poster to play with a tap, mouse or keyboard; best scores show on each poster. A mini-games hub with bright full-bleed poster art.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2b1330);--ink:light-dark(#2b1330,#ffe9a8)}
@@ -20,6 +20,7 @@ header p{margin:0}
 #vibe{margin-left:auto;font:700 15px Rubik,system-ui,sans-serif;min-height:44px;padding:0 18px;border:2px solid;border-radius:22px;background:none;color:inherit;cursor:pointer}
 #vibe:focus-visible{outline:3px solid;outline-offset:2px}
 #games a{display:flex;flex-direction:column;color:#fff;text-decoration:none;overflow:hidden;background:var(--c)}
+#games a:nth-child(1),#games a:nth-child(6),#games a:nth-child(7){grid-column:span 2} /* thirteen posters fill every row */
 #games .pic{flex:1;position:relative;overflow:hidden;min-height:0}
 #games svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .35s}
 #games a:hover svg{transform:scale(1.06)}
@@ -38,8 +39,8 @@ header p{margin:0}
 #play iframe{flex:1;width:100%;border:0;display:block}
 [hidden]{display:none!important}
 @media(max-width:1700px){.cap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:1080px){#games{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(290px,1fr)}}
-@media(max-width:620px){#games{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(218px,1fr)}.cap{padding:10px 12px 12px;grid-template-columns:minmax(0,1fr)}.cap span{font-size:14px;line-height:1.3}.cap i{font-size:14px}}
+@media(max-width:1080px){#games a:nth-child(7){grid-column:auto}#games{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(290px,1fr)}}
+@media(max-width:620px){#games a:nth-child(6){grid-column:auto}#games{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(218px,1fr)}.cap{padding:10px 12px 12px;grid-template-columns:minmax(0,1fr)}.cap span{font-size:14px;line-height:1.3}.cap i{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#games svg{transition:none}}
 </style>
 </head>
@@ -166,13 +167,26 @@ function libby(){
   s+='<g transform="translate(200 160) scale(11)" stroke-linecap="round" stroke-linejoin="round"><path d="M-2.6-12L-4.9-10.6-5.7-7.8" stroke="#7a3f1d" stroke-width="2" fill="none"/><path d="M-1.2-3.6L-2.6-2.4-2-.7M1.2-3.6L2.7-2.6 2.3-.7" stroke="#2d3b5e" stroke-width="1.5" fill="none"/><ellipse cx="-1.6" cy="-.6" rx="1.35" ry=".75" fill="#fff"/><ellipse cx="2.7" cy="-.6" rx="1.35" ry=".75" fill="#fff"/><path d="M-1.9-6.6L-3.8-9M1.9-6.6L4-9.2" stroke="#e4263a" stroke-width="1.35"/><circle cx="-3.9" cy="-9.3" r=".75" fill="#f3bd98"/><circle cx="4.1" cy="-9.5" r=".75" fill="#f3bd98"/><rect x="-2.5" y="-7.9" width="5" height="4.9" rx="1.4" fill="#e4263a"/><rect x="-2.5" y="-5.4" width="5" height=".8" fill="#fff"/><ellipse cy="-11.3" rx="3.75" ry="3.6" fill="#7a3f1d"/><ellipse cx=".55" cy="-10.7" rx="3" ry="2.85" fill="#f6c6a4"/><path d="M-2.9-11.2Q-1.5-14.6 1.6-14.2 3.8-13.4 3.6-11.4 1.8-11.8.8-12.9-.6-11.5-2.9-11.2z" fill="#7a3f1d"/><path d="M-2.9-13L-1.5-14.3" stroke="#e4263a" stroke-width="1.1"/><ellipse cx=".1" cy="-10.5" rx=".42" ry=".58" fill="#2b1330"/><ellipse cx="2.1" cy="-10.5" rx=".42" ry=".58" fill="#2b1330"/><ellipse cx="-.7" cy="-9.5" rx=".6" ry=".38" fill="#f2937f"/><ellipse cx="2.9" cy="-9.5" rx=".5" ry=".38" fill="#f2937f"/><path d="M.2-9.3Q1.15-8.1 2.1-9.3z" fill="#8a2d2d"/></g></g>';
   return s;
 }
+function numbers(){
+  let s='<defs><linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1fa3c4"/><stop offset=".6" stop-color="#a6ecdf"/><stop offset="1" stop-color="#e9fbe9"/></linearGradient></defs><rect width="640" height="320" fill="url(#gn)"/>';
+  for(const[x,y,k]of[[90,150,1],[560,130,1.1],[30,250,1.5],[610,262,1.5]])s+=ci(x-28*k,y,18*k,'#fff')+ci(x,y-10*k,26*k,'#fff')+ci(x+30*k,y,20*k,'#fff');
+  s+=pg([[296,90],[344,90],[560,320],[80,320]],'#ffc928')+pg([[299,90],[341,90],[540,320],[100,320]],'#6549d1');
+  for(const[a,b]of[[104,120],[142,172],[206,250]]){const e=y=>21+(y-90)*.777;s+=pg([[320-e(a),a],[320+e(a),a],[320+e(b),b],[320-e(b),b]],'#5b3fc4')}
+  const t=(x,y,z,q,f,d)=>{let o='';for(let i=4;i>=0;i--)o+=`<text x="${x+i*z*.02}" y="${y-i*z*.024}" stroke="${d}" stroke-width="${z*.12}" stroke-linejoin="round" fill="${d}">${q}</text>`;return`<g font-family="Rubik,sans-serif" font-weight="900" font-size="${z}" text-anchor="middle">${o}<text x="${x}" y="${y-z*.06}" fill="${f}">${q}</text></g>`};
+  s+='<g stroke="#fff" stroke-width="4"><rect x="232" y="92" width="86" height="72" fill="#20beff" fill-opacity=".7"/><rect x="322" y="92" width="86" height="72" fill="#ff4860" fill-opacity=".7"/></g>'+t(275,146,46,'×2','#fff','#0b5fa8')+t(365,146,46,'−5','#fff','#a3112e');
+  s+='<ellipse cx="225" cy="252" rx="34" ry="8" fill="#190a50" opacity=".35"/><ellipse cx="430" cy="258" rx="50" ry="10" fill="#190a50" opacity=".35"/><ellipse cx="322" cy="306" rx="50" ry="9" fill="#190a50" opacity=".35"/>';
+  s+=t(225,250,62,'4','#d9ffe6','#0c8a50')+t(428,256,84,'58','#ffe3e0','#d11f3c');
+  s+='<g stroke="#2a1a6e" stroke-width="10" stroke-linecap="round"><path d="M302 274L294 300M342 274L352 292"/></g><ellipse cx="292" cy="303" rx="12" ry="7" fill="#fff"/><ellipse cx="355" cy="294" rx="12" ry="7" fill="#fff"/>'+t(320,282,96,'12','#fff3b8','#e07800');
+  return s+ci(307,206,12,'#fff')+ci(335,206,12,'#fff')+ci(309,203,6,'#2a1a6e')+ci(337,203,6,'#2a1a6e');
+}
 const GAMES=[
+  ['number-run','Number run','Grab smaller numbers, dodge bigger ones','numberrun','#3b2596',numbers,'0 0 640 320'],
   ['libbys-big-fizz',"Libby's Big Fizz",'Bounce up the fridge and grab Diet Cokes','libbysbigfizz','#a8142a',libby],
-  ['turbo-coast','Turbo coast','Race the clock and pass every car: hold left or right to steer','turbocoast','#0d3b5c',racer,'0 0 640 320'],
   ['slime-soccer','Slime soccer','Move and jump to head the ball in','slimesoccer','#14603a',soccer],
   ['basketball','Basketball','Swipe up to shoot before the buzzer','basketball','#1a3a78',hoops],
   ['skee-ball','Skee ball','Swipe up to roll for the pockets','skeeball','#8a1a40',skee],
   ['fruit-merge','Fruit merge','Drop fruit and join matching pairs','fruitmerge','#a8451c',fruits,'0 0 640 320'],
+  ['turbo-coast','Turbo coast','Race the clock and pass every car: hold left or right to steer','turbocoast','#0d3b5c',racer,'0 0 640 320'],
   ['tower-drop','Tower drop','Tap to drop each block','towerdrop','#a3224a',tower],
   ['railyard-rush','Railyard rush','Swipe or arrow keys to dodge trains','rr','#4a1d5e',rail],
   ['bullseye-spin','Bullseye spin','Tap to shoot the spinning target','bs','#0c4536',bull],

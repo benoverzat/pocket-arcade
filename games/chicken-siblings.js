@@ -16,7 +16,8 @@ let healed=false,S=1,OX=0,VH=135,OY=0,py=0,day,clock,spawn,guests,pots,stock,up,
 document.title=RESTAURANT;
 addEventListener('pointerdown',e=>{py=e.clientY},true); // the shared shell only passes x
 
-const game=kit({key:'henhouserush',title:RESTAURANT,
+const game=kit({key:'henhouserush', // where best scores are saved; changing it would reset them
+  title:RESTAURANT,
   lines:[`You run ${RESTAURANT}, the busiest chicken place in town.`,'Tap a fryer to cook and tap again when it\'s golden, before it burns. Tap a guest to hand over what they ordered.',`Quick service earns tips. Spend your cash on upgrades after each day. If ${LIVES} guests storm out, you close for good.`,'<small>Keys: C chicken, F fries, D drink, 1 to 4 for guests</small>'],
   resize(G){S=Math.min(G.W/100,G.H/152);OX=(G.W-100*S)/2;VH=G.H/S;OY=VH-135},
   reset(G){lives=LIVES;cash=0;up={fryer:0,oil:0,tray:0,bench:0,tips:0};stock={chicken:0,fries:0,drink:0};pops=[];day=0;nextDay(G)},

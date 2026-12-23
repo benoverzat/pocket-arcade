@@ -199,7 +199,7 @@ function numbers(){
 }
 const GAMES=[
   ['number-run','Number run','Grab smaller numbers, dodge bigger ones','numberrun','#3b2596',numbers,'0 0 640 320'],
-  ['hen-house-rush','The Chicken Siblings','Fry, serve and grow a busy chicken place','henhouserush','#8e2f22',hen],
+  ['chicken-siblings','The Chicken Siblings','Fry, serve and grow a busy chicken place','henhouserush','#8e2f22',hen],
   ['flap-happy','Sleigh happy','Fly Santa\'s sleigh past the candy canes','flaphappy','#14603a',flap],
   ['libbys-big-fizz',"Libby's Big Fizz",'Bounce up the fridge and grab Diet Cokes','libbysbigfizz','#a8142a',libby],
   ['slime-soccer','Slime soccer','Move and jump to head the ball in','slimesoccer','#14603a',soccer],
@@ -217,6 +217,7 @@ $('games').innerHTML=GAMES.map(([id,n,how,k,c,art,vb])=>`<a href="#${id}" style=
 let frame=null,scroll=0,lastId='';
 function bests(){for(const e of document.querySelectorAll('[data-k]')){let b=0;try{b=+localStorage.getItem(e.dataset.k+'-best')||0}catch(x){}e.textContent=b?'Best '+b:'';e.hidden=!b}}
 function route(){
+  if(location.hash==='#hen-house-rush')history.replaceState(null,'','#chicken-siblings'); // the game's old address
   const g=GAMES.find(g=>'#'+g[0]===location.hash);
   if(frame){frame.remove();frame=null}
   if(g&&$('play').hidden)scroll=scrollY;

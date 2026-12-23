@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pocket arcade</title>
-<meta name="claude:search" content="An arcade of thirteen small games on one page: a number-growing runner, a fizzy climbing game, a car racer, slime soccer, basketball, skee ball, fruit merging, a block stacker, a three-lane train runner, spinning-target archery, a Christmas tap-to-fly Santa sleigh game, a planet-to-planet jumper and an ice-block brick breaker. Pick an illustrated poster to play with a tap, mouse or keyboard; best scores show on each poster. A mini-games hub with bright full-bleed poster art.">
+<meta name="claude:search" content="An arcade of fourteen small games on one page: a number-growing runner, a chicken restaurant to manage, a fizzy climbing game, a car racer, slime soccer, basketball, skee ball, fruit merging, a block stacker, a three-lane train runner, spinning-target archery, a Christmas tap-to-fly Santa sleigh game, a planet-to-planet jumper and an ice-block brick breaker. Pick an illustrated poster to play with a tap, mouse or keyboard; best scores show on each poster. A mini-games hub with bright full-bleed poster art.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2b1330);--ink:light-dark(#2b1330,#ffe9a8)}
@@ -20,7 +20,7 @@ header p{margin:0}
 #vibe{margin-left:auto;font:700 15px Rubik,system-ui,sans-serif;min-height:44px;padding:0 18px;border:2px solid;border-radius:22px;background:none;color:inherit;cursor:pointer}
 #vibe:focus-visible{outline:3px solid;outline-offset:2px}
 #games a{display:flex;flex-direction:column;color:#fff;text-decoration:none;overflow:hidden;background:var(--c)}
-#games a:nth-child(1),#games a:nth-child(6),#games a:nth-child(7){grid-column:span 2} /* thirteen posters fill every row */
+#games a:nth-child(1),#games a:nth-child(6){grid-column:span 2} /* fourteen posters fill every row */
 #games .pic{flex:1;position:relative;overflow:hidden;min-height:0}
 #games svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .35s}
 #games a:hover svg{transform:scale(1.06)}
@@ -39,8 +39,9 @@ header p{margin:0}
 #play iframe{flex:1;width:100%;border:0;display:block}
 [hidden]{display:none!important}
 @media(max-width:1700px){.cap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:1080px){#games a:nth-child(7){grid-column:auto}#games{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(290px,1fr)}}
-@media(max-width:620px){#games a:nth-child(6){grid-column:auto}#games{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(218px,1fr)}.cap{padding:10px 12px 12px;grid-template-columns:minmax(0,1fr)}.cap span{font-size:14px;line-height:1.3}.cap i{font-size:14px}}
+@media(min-width:621px) and (max-width:1080px){#games a:nth-child(6){grid-column:auto}}
+@media(max-width:1080px){#games{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(290px,1fr)}}
+@media(max-width:620px){#games{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(218px,1fr)}.cap{padding:10px 12px 12px;grid-template-columns:minmax(0,1fr)}.cap span{font-size:14px;line-height:1.3}.cap i{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#games svg{transition:none}}
 </style>
 </head>
@@ -174,6 +175,16 @@ function libby(){
   s+='<g transform="translate(200 160) scale(11)" stroke-linecap="round" stroke-linejoin="round"><path d="M-2.6-12L-4.9-10.6-5.7-7.8" stroke="#7a3f1d" stroke-width="2" fill="none"/><path d="M-1.2-3.6L-2.6-2.4-2-.7M1.2-3.6L2.7-2.6 2.3-.7" stroke="#2d3b5e" stroke-width="1.5" fill="none"/><ellipse cx="-1.6" cy="-.6" rx="1.35" ry=".75" fill="#fff"/><ellipse cx="2.7" cy="-.6" rx="1.35" ry=".75" fill="#fff"/><path d="M-1.9-6.6L-3.8-9M1.9-6.6L4-9.2" stroke="#e4263a" stroke-width="1.35"/><circle cx="-3.9" cy="-9.3" r=".75" fill="#f3bd98"/><circle cx="4.1" cy="-9.5" r=".75" fill="#f3bd98"/><rect x="-2.5" y="-7.9" width="5" height="4.9" rx="1.4" fill="#e4263a"/><rect x="-2.5" y="-5.4" width="5" height=".8" fill="#fff"/><ellipse cy="-11.3" rx="3.75" ry="3.6" fill="#7a3f1d"/><ellipse cx=".55" cy="-10.7" rx="3" ry="2.85" fill="#f6c6a4"/><path d="M-2.9-11.2Q-1.5-14.6 1.6-14.2 3.8-13.4 3.6-11.4 1.8-11.8.8-12.9-.6-11.5-2.9-11.2z" fill="#7a3f1d"/><path d="M-2.9-13L-1.5-14.3" stroke="#e4263a" stroke-width="1.1"/><ellipse cx=".1" cy="-10.5" rx=".42" ry=".58" fill="#2b1330"/><ellipse cx="2.1" cy="-10.5" rx=".42" ry=".58" fill="#2b1330"/><ellipse cx="-.7" cy="-9.5" rx=".6" ry=".38" fill="#f2937f"/><ellipse cx="2.9" cy="-9.5" rx=".5" ry=".38" fill="#f2937f"/><path d="M.2-9.3Q1.15-8.1 2.1-9.3z" fill="#8a2d2d"/></g></g>';
   return s;
 }
+function hen(){
+  let s=grad('gh','#2a8b96','#1a5d66');for(let x=0;x<400;x+=40)s+=`<rect x="${x}" width="20" height="300" fill="#fff" opacity=".05"/>`;
+  s+='<circle cx="200" cy="96" r="54" fill="#5b3420"/><circle cx="200" cy="106" r="46" fill="#f3c19b"/><path d="M152 92Q158 48 200 48T248 92Q200 74 152 92z" fill="#5b3420"/><rect x="146" y="152" width="108" height="90" rx="34" fill="#f2b632"/><circle cx="183" cy="104" r="6" fill="#2b1a18"/><circle cx="217" cy="104" r="6" fill="#2b1a18"/><path d="M182 122Q200 142 218 122z" fill="#8a2d2d"/>';
+  s+='<rect y="206" width="400" height="16" fill="#ffe9c9"/><rect y="222" width="400" height="78" fill="#d9573f"/>';
+  s+='<ellipse cx="200" cy="212" rx="150" ry="13" fill="#fff"/><ellipse cx="200" cy="209" rx="132" ry="9" fill="#dfe6e9"/>';
+  const leg=(x,y,a,k)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path d="M0 20V50" stroke="#fff3df" stroke-width="11" stroke-linecap="round"/><circle cx="-6" cy="53" r="8" fill="#fff3df"/><circle cx="6" cy="53" r="8" fill="#fff3df"/><path d="M-9 24C-44 0-32-46 0-46S44 0 9 24z" fill="#b05818"/><ellipse cx="-8" cy="-16" rx="13" ry="18" fill="#e28c30"/></g>`;
+  s+=leg(150,182,60,.8)+leg(186,166,38,.95)+leg(120,192,75,.7);
+  for(let i=0;i<6;i++)s+=`<rect x="${238+i*10}" y="${116+Math.abs(i-2.5)*6}" width="8" height="60" rx="2" fill="${i%2?'#ffce54':'#f4b430'}"/>`;
+  return s+'<path d="M232 152Q267 166 302 152L294 210H240z" fill="#2f9aa5"/><path d="M322 120L330 96" stroke="#e8604c" stroke-width="6" stroke-linecap="round"/><rect x="306" y="120" width="50" height="9" rx="4" fill="#fff"/><path d="M309 129H353L347 208H315z" fill="#ff9d3c"/><circle cx="331" cy="166" r="11" fill="#ffd9a8"/>';
+}
 function numbers(){
   let s='<defs><linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1fa3c4"/><stop offset=".6" stop-color="#a6ecdf"/><stop offset="1" stop-color="#e9fbe9"/></linearGradient></defs><rect width="640" height="320" fill="url(#gn)"/>';
   for(const[x,y,k]of[[90,150,1],[560,130,1.1],[30,250,1.5],[610,262,1.5]])s+=ci(x-28*k,y,18*k,'#fff')+ci(x,y-10*k,26*k,'#fff')+ci(x+30*k,y,20*k,'#fff');
@@ -188,11 +199,12 @@ function numbers(){
 }
 const GAMES=[
   ['number-run','Number run','Grab smaller numbers, dodge bigger ones','numberrun','#3b2596',numbers,'0 0 640 320'],
+  ['hen-house-rush','Hen House Rush','Fry, serve and grow a busy chicken place','henhouserush','#8e2f22',hen],
   ['flap-happy','Sleigh happy','Fly Santa\'s sleigh past the candy canes','flaphappy','#14603a',flap],
   ['libbys-big-fizz',"Libby's Big Fizz",'Bounce up the fridge and grab Diet Cokes','libbysbigfizz','#a8142a',libby],
   ['slime-soccer','Slime soccer','Move and jump to head the ball in','slimesoccer','#14603a',soccer],
-  ['basketball','Basketball','Swipe up to shoot before the buzzer','basketball','#1a3a78',hoops],
   ['fruit-merge','Fruit merge','Drop fruit and join matching pairs','fruitmerge','#a8451c',fruits,'0 0 640 320'],
+  ['basketball','Basketball','Swipe up to shoot before the buzzer','basketball','#1a3a78',hoops],
   ['turbo-coast','Turbo coast','Race the clock and pass every car: hold left or right to steer','turbocoast','#0d3b5c',racer,'0 0 640 320'],
   ['skee-ball','Skee ball','Swipe up to roll for the pockets','skeeball','#8a1a40',skee],
   ['tower-drop','Tower drop','Tap to drop each block','towerdrop','#a3224a',tower],

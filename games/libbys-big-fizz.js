@@ -1,13 +1,13 @@
 // The shaft is 100 units wide. y runs downward, so climbing means y gets smaller.
-const GRAV=150,HOP=-96,SPRING=-172,NEED=5,ZONE=900;
+const GRAV=150,HOP=-96,SPRING=-172,NEED=5,ZONE=900,FEAST=8;
 const SKY=[['#5d9dbd','#d3eaf3'],['#5a1a1c','#d8743c'],['#131a3c','#5b6db0']];
-let S=1,OX=0,VH=150,lib,ledges,cans,avos,cam,topY,target,meter,rocket,foam=[],high,lastAvo,face;
+let S=1,OX=0,VH=150,lib,ledges,cans,avos,cam,topY,target,meter,rocket,foam=[],high,lastAvo,face,boxes,feast,nextBox;
 
 const game=kit({key:'libbysbigfizz',title:"Libby's Big Fizz",
-  lines:['Help Libby bounce to the top of the world\'s tallest fridge.',`Grab Diet Cokes: every ${NEED} cans set off a fizz rocket. Mints are springs, and evil avocados are bad news unless you squash them from above.`,'Slide a finger or the mouse to steer, or use ← →.','<small>A fan-made game, not affiliated with The Coca-Cola Company.</small>'],
+  lines:['Help Libby bounce to the top of the world\'s tallest fridge.',`Grab Diet Cokes: every ${NEED} cans set off a fizz rocket. Mints are springs, and evil avocados are bad news unless you squash them from above.`,`Open a take-out carton for ${FEAST} seconds of noodle power: cans fly to you and avocados can't hurt you.`,'Slide a finger or the mouse to steer, or use ← →.','<small>A fan-made game, not affiliated with The Coca-Cola Company.</small>'],
   resize(G){S=Math.min(G.W/100,G.H/135);OX=(G.W-100*S)/2;VH=G.H/S},
   reset(){
-    lib={x:50,y:0,vx:0,vy:HOP,sq:0};target=50;meter=0;rocket=0;foam=[];high=0;face=1;lastAvo=-400;
+    lib={x:50,y:0,vx:0,vy:HOP,sq:0};target=50;meter=0;rocket=0;foam=[];high=0;face=1;lastAvo=-400;boxes=[];feast=0;nextBox=rand(180,300);
     ledges=[{x:50,y:4,w:100,kind:'floor'}];cans=[];avos=[];topY=4;cam=-VH+22;grow();
   },
   move(G,x){if(G.mode==='play')target=clamp((x-OX)/S,4,96)},
@@ -36,6 +36,13 @@ const game=kit({key:'libbysbigfizz',title:"Libby's Big Fizz",
         break;
       }
     }
+    if(feast>0){
+      feast-=dt;if(feast<=0)G.note('Noodles all gone');
+      for(const c of cans){const dx=lib.x-c.x,dy=lib.y-6-c.y,d=Math.hypot(dx,dy);c.pull=d<48;if(c.pull&&d>1){const v=Math.min(d,(110+Math.abs(lib.vy)*.6)*dt);c.x+=dx/d*v;c.y+=dy/d*v}}
+    }else for(const c of cans)c.pull=false;
+    for(const b of boxes)if(!b.got&&Math.abs(b.x-lib.x)<7.5&&Math.abs(b.y-(lib.y-6))<10){
+      b.got=true;feast=FEAST;G.add(10);G.note('Noodle power! +10');buzz('good');G.tone(523,.14,'triangle',.12);setTimeout(()=>G.tone(784,.3,'triangle',.12,1046),110);spray(b.x,b.y,18,'#ffd36b');
+    }
     for(const c of cans)if(!c.got&&Math.abs(c.x-lib.x)<6.5&&Math.abs(c.y-(lib.y-6))<9){
       c.got=true;G.add(5);buzz('tap');G.tone(900,.12,'sine',.1,1300);spray(c.x,c.y,6);
       if(rocket<=0&&++meter>=NEED){meter=0;rocket=1.7;buzz('good');G.note('Fizz rocket!');G.tone(150,1.2,'sawtooth',.06,600)}
@@ -44,13 +51,14 @@ const game=kit({key:'libbysbigfizz',title:"Libby's Big Fizz",
       if(m.hit){m.vy+=GRAV*dt;m.y+=m.vy*dt;continue}
       m.x+=m.v*dt;if(m.x<8||m.x>92)m.v*=-1,m.x=clamp(m.x,8,92);
       if(rocket>0||Math.abs(m.x-lib.x)>7||lib.y<m.y-6||lib.y-11>m.y+4)continue;
-      if(lib.vy>0&&was<m.y+1){m.hit=true;m.vy=20;lib.vy=HOP*1.1;G.add(3);G.note('Guacamole! +3');spray(m.x,m.y,16,'#8fbf45');buzz('tap');G.tone(200,.15,'square',.06,320)}
+      if(feast>0){m.hit=true;m.vy=-30;G.add(3);G.note('Noodle whip! +3');spray(m.x,m.y,16,'#8fbf45');buzz('tap');G.tone(200,.15,'square',.06,320)}
+      else if(lib.vy>0&&was<m.y+1){m.hit=true;m.vy=20;lib.vy=HOP*1.1;G.add(3);G.note('Guacamole! +3');spray(m.x,m.y,16,'#8fbf45');buzz('tap');G.tone(200,.15,'square',.06,320)}
       else if(lib.vy<=0&&lib.vy<-120)m.hit=true,m.vy=0; // mint boosts punch straight through
       else{lib.vy=-40;G.end('An evil avocado got Libby!');return}
     }
     if(-lib.y>high){const a=Math.floor(high/10);high=-lib.y;const b=Math.floor(high/10);if(b>a)G.add(b-a)}
     cam=Math.min(cam,lib.y-VH*.52);grow();
-    const low=cam+VH;ledges=ledges.filter(l=>l.y<low+4);cans=cans.filter(c=>!c.got&&c.y<low+8);avos=avos.filter(m=>m.y<low+8);
+    const low=cam+VH;ledges=ledges.filter(l=>l.y<low+4);cans=cans.filter(c=>!c.got&&c.y<low+8);avos=avos.filter(m=>m.y<low+8);boxes=boxes.filter(b=>!b.got&&b.y<low+8);
     if(lib.y-12>low)G.end('Libby fell out of the fridge!');
   },
   draw(G,c,t){
@@ -60,13 +68,20 @@ const game=kit({key:'libbysbigfizz',title:"Libby's Big Fizz",
     if(OX>1){c.fillStyle='rgba(255,255,255,.13)';c.fillRect(0,0,100,VH);c.fillStyle='rgba(255,255,255,.45)';c.fillRect(-1,0,1,VH);c.fillRect(100,0,1,VH)}
     c.translate(0,-cam);
     for(const l of ledges)ledge(c,l);
+    if(feast>0)for(const k of cans)if(k.pull){ // a noodle reels each can in
+      const dx=lib.x-k.x,dy=lib.y-6-k.y,d=Math.hypot(dx,dy)||1;c.strokeStyle='#ffd36b';c.lineWidth=1.1;c.lineCap='round';c.beginPath();
+      for(let i=0;i<=16;i++){const f=i/16,w=Math.sin(f*14+t*16)*1.6*Math.sin(f*Math.PI);c.lineTo(k.x+dx*f-dy/d*w,k.y+dy*f+dx/d*w)}c.stroke()}
+    for(const b of boxes)carton(c,b.x,b.y+Math.sin(t*2.6+b.x)*.8,1,Math.sin(t*2+b.x)*.08,t);
     for(const k of cans)can(c,k.x,k.y+Math.sin(t*3+k.x)*.7,1,Math.sin(t*2+k.x)*.1);
     for(const m of avos)avocado(c,m.x,m.y,t,m.hit);
     for(const f of foam){c.globalAlpha=Math.min(1,f.t*2.5)*.9;c.fillStyle=f.c||'#fff';c.beginPath();c.arc(f.x,f.y,f.r,0,TAU);c.fill()}c.globalAlpha=1;
-    if(G.mode!=='start'){if(rocket>0)can(c,lib.x,lib.y+3,1.25,clamp(lib.vx*.003,-.3,.3));libby(c,lib.x,lib.y,t,G.mode==='over')}
+    if(G.mode!=='start'){if(rocket>0)can(c,lib.x,lib.y+3,1.25,clamp(lib.vx*.003,-.3,.3));
+      if(feast>0&&(feast>2||t*6%1<.6))for(let j=0;j<2;j++){c.strokeStyle=j?'#ffe7a6':'#ffc94d';c.lineWidth=.9;c.beginPath();for(let i=0;i<=40;i++){const a=i/40*TAU,q=9.6+Math.sin(a*7+t*(j?-7:7))*.9;c.lineTo(lib.x+Math.cos(a)*q,lib.y-7+Math.sin(a)*q)}c.stroke()}
+      libby(c,lib.x,lib.y,t,G.mode==='over')}
     c.restore();
     if(G.mode==='start')return;
     for(let i=0;i<NEED;i++){c.save();c.translate(25+i*19,66);c.scale(2.7,2.7);c.globalAlpha=rocket>0||i<meter?1:.28;can(c,0,0,1,0);c.restore()}
+    if(feast>0){c.save();c.translate(27,103);c.scale(2.3,2.3);carton(c,0,0,1,0,t);c.restore();c.fillStyle='rgba(20,10,30,.35)';c.beginPath();c.roundRect(46,99,66,9,4.5);c.fill();c.fillStyle='#ffd36b';c.beginPath();c.roundRect(46,99,Math.max(9,66*feast/FEAST),9,4.5);c.fill()}
   }
 });
 function grow(){
@@ -75,7 +90,8 @@ function grow(){
     const r=Math.random(),kind=h>120&&r<.1?'mint':h>500&&r<.1+.28*hard+.08?'slide':'shelf',l={x:rand(w/2+1,99-w/2),y,w,kind,v:(Math.random()<.5?-1:1)*rand(12,18+hard*14)};
     ledges.push(l);topY=y;
     if(h>200&&Math.random()<.25){const x=(l.x+rand(35,65))%100;ledges.push({x:clamp(x,9,91),y:y-rand(4,8),w:15,kind:'crack'})}
-    if(kind!=='mint'&&Math.random()<.34)cans.push({x:kind==='slide'?rand(10,90):l.x,y:y-(kind==='slide'?14:7.5)});
+    if(kind==='shelf'&&h>nextBox){nextBox=h+rand(380,560);boxes.push({x:l.x,y:y-7.5})}
+    else if(kind!=='mint'&&Math.random()<.34)cans.push({x:kind==='slide'?rand(10,90):l.x,y:y-(kind==='slide'?14:7.5)});
     if(h>650&&y<lastAvo-rand(220,320)+hard*110){lastAvo=y;avos.push({x:(l.x+50)%84+8,y:y-gap*.5,v:h>1200?rand(8,16)*(Math.random()<.5?-1:1):0,vy:0})}
   }
 }
@@ -101,6 +117,18 @@ function can(c,x,y,k,a){
   c.fillStyle='#8a959d';c.beginPath();c.roundRect(-2.4,-5.4,4.8,10.8,.9);c.fill();c.fillStyle=g;c.beginPath();c.roundRect(-3,-4.7,6,9.4,.9);c.fill();
   c.fillStyle='#c4ccd2';c.beginPath();c.ellipse(0,-5.2,2.3,.55,0,0,TAU);c.fill();
   c.save();c.rotate(-Math.PI/2);c.fillStyle='#d3122a';c.textAlign='center';c.textBaseline='middle';c.font='900 2.5px Rubik,system-ui,sans-serif';c.fillText('Coke',.1,.75);c.fillStyle='#1c1f24';c.font='700 1.6px Rubik,system-ui,sans-serif';c.fillText('Diet',.1,-1.45);c.restore();
+  c.restore();
+}
+function carton(c,x,y,k,a,t){ // take-out pail: noodles, chopsticks, wire handle
+  const line=(w,f,...p)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();p.forEach(([a,b],i)=>c[i?'lineTo':'moveTo'](a,b));c.stroke()},shape=(f,...p)=>{c.fillStyle=f;c.beginPath();p.forEach(([a,b],i)=>c[i?'lineTo':'moveTo'](a,b));c.closePath();c.fill()};
+  c.save();c.translate(x,y);c.rotate(a);c.scale(k,k);
+  c.globalAlpha=.22+.1*Math.sin(t*5);c.fillStyle='#ffe9a0';c.beginPath();c.arc(0,-1,8.6,0,TAU);c.fill();c.globalAlpha=1;
+  line(.8,'#b5652b',[1,-3],[4.6,-9.6]);line(.8,'#d98a45',[2.2,-3],[6.4,-8.8]);
+  c.strokeStyle='#ffc94d';c.lineWidth=1;for(const q of[-2.7,-1,.7,2.3]){c.beginPath();c.arc(q,-3.3,1.5,Math.PI,TAU);c.stroke()}
+  shape('#d9dee6',[-4.9,-4],[-3.6,-5.4],[-2.6,-3.2]);shape('#d9dee6',[4.9,-4],[3.6,-5.4],[2.6,-3.2]);
+  shape('#fff',[-4.9,-3.4],[4.9,-3.4],[3.6,5.4],[-3.6,5.4]);shape('#e3e8ef',[4.9,-3.4],[3.6,5.4],[2,5.4],[2.9,-3.4]);
+  c.strokeStyle='#8b95a3';c.lineWidth=.5;c.beginPath();c.moveTo(-4.3,-1.4);c.quadraticCurveTo(0,3.4,4.3,-1.4);c.stroke();
+  c.fillStyle='#e4263a';for(let i=0;i<5;i++){const q=i/5*TAU-Math.PI/2;c.beginPath();c.arc(-.4+Math.cos(q)*1.15,2.6+Math.sin(q)*1.15,.85,0,TAU);c.fill()}c.fillStyle='#ffd36b';c.beginPath();c.arc(-.4,2.6,.65,0,TAU);c.fill();
   c.restore();
 }
 function avocado(c,x,y,t,hit){

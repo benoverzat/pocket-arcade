@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bullseye spin</title>
-<meta name="claude:search" content="A one-tap archery game. A target spins at the top of the screen and you tap, click or press Space to fire arrows from a bow into it; every arrow sticks, and hitting an arrow already in the target ends the run. Levels change the spin pattern, add pre-stuck arrows and gold stars to collect, and every fifth level is a fast iron boss target. Set in a firefly-lit forest at night, similar to knife-throwing spinning-log games.">
+<meta name="claude:search" content="A one-tap archery game. A target spins at the top of the screen and you tap, click or press Space to fire arrows from a bow into it; every arrow sticks, and hitting an arrow already in the target costs one of three lives and restarts the level. Levels change the spin pattern, add pre-stuck arrows and gold stars to collect, and every fifth level is a fast iron boss target. Set in a firefly-lit forest at night, similar to knife-throwing spinning-log games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -24,6 +24,8 @@ canvas{display:block;width:100%;height:100%}
 #dots i.on{background:#ffc93c}#dots i.boss{width:14px;height:14px;margin-top:-2px;border-radius:3px;transform:rotate(45deg)}#dots i.boss.cur{background:#ff5a4f}#dots i.cur{background:#fff}
 #stars{position:absolute;top:14px;left:16px;font-weight:800;font-size:18px;display:flex;gap:6px;align-items:center;pointer-events:none}
 #stars svg{width:20px;height:20px}
+#lives{position:absolute;top:44px;left:15px;display:flex;gap:4px;pointer-events:none}
+#lives svg{width:22px;height:22px;fill:rgba(255,255,255,.22);transition:fill .3s}#lives svg.on{fill:#ff5a5f}
 #mute{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:grid;place-items:center}
 #mute svg{width:22px;height:22px}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -45,13 +47,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="game">
   <canvas id="c" aria-label="Archery game"></canvas>
   <div id="stars"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffc93c"/></svg><span id="sn">0</span></div>
+  <div id="lives" role="img"></div>
   <div id="hud"><div id="score">0</div><div id="lvl">Level 1</div><div id="dots"></div></div>
   <button id="mute" aria-label="Mute sound"></button>
   <div id="toast"></div>
   <div id="start" class="panel"><div class="card">
     <h1>Bullseye spin</h1>
     <p>Fire every arrow into the spinning target.</p>
-    <p>Hit an arrow that's already stuck and it's over.</p>
+    <p>Hit an arrow that's already stuck and you lose a life and start that level again. You have 3.</p>
     <p class="dim">Grab gold stars on the rim for bonus points. Every fifth target is an iron boss.</p>
     <p class="dim" id="sbest"></p>
     <button id="go">Draw your bow</button>
@@ -72,7 +75,7 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.get
 const GAP=0.17,STAR_GAP=0.22,TAU=Math.PI*2;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=0,HH=0,dpr=1,R=100,CX=0,CY=0,BOWY=0;
-let mode='start',muted=false,actx=null,best=0,score=0,stars=0,levelStartScore=0,overAt=0;
+let mode='start',muted=false,actx=null,best=0,score=0,stars=0,lives=3,hurtT=0,levelStartScore=0,levelStartStars=0,overAt=0;
 let L=null,flying=null,falling=[],pieces=[],chips=[],flies=[],bump=0,flash=0,draw=1,clearT=0;
 
 try{best=+localStorage.getItem('bs-best')||0;muted=localStorage.getItem('arcade-muted')==='1'}catch(e){}
@@ -121,13 +124,14 @@ function dotsHud(){
   for(let i=first;i<first+5;i++)h+=`<i class="${i%5===0?'boss ':''}${i<n?'on':i===n?'cur':''}"></i>`;
   $('dots').innerHTML=h;$('lvl').textContent=L.boss?'Boss · level '+n:'Level '+n;
 }
-function hud(){$('score').textContent=score;$('sn').textContent=stars}
+function hud(){$('score').textContent=score;$('sn').textContent=stars;
+  $('lives').setAttribute('aria-label',lives+' lives left');$('lives').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<lives?'on':''}"><path d="M12 21C2 14 1 9 3.500 5.500 6 2.500 10 3 12 6.500 14 3 18 2.500 20.500 5.500 23 9 22 14 12 21z"/></svg>`).join('')}
 let toastT=0;
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),900)}
 
-function startLevel(n){L=makeLevel(n);levelStartScore=score;flying=null;draw=1;dotsHud();hud();if(L.boss)toast('Boss target!');else if(n>1)toast('Level '+n)}
+function startLevel(n,again){L=makeLevel(n);levelStartScore=score;levelStartStars=stars;flying=null;draw=1;dotsHud();hud();if(again)toast('Level '+n+' again');else if(L.boss)toast('Boss target!');else if(n>1)toast('Level '+n)}
 function begin(n=1,s=0){
-  score=s;stars=0;falling=[];pieces=[];chips=[];mode='play';
+  score=s;stars=0;lives=3;hurtT=0;clearT=0;falling=[];pieces=[];chips=[];mode='play';
   ['start','over'].forEach(i=>$(i).classList.add('hide'));
   startLevel(n);
 }
@@ -145,7 +149,7 @@ function tone(f,d,type='sine',v=.1,slide){
 function shoot(){
   if(mode==='start'){begin();return}
   if(mode==='over'){if(performance.now()-overAt>600)begin();return}
-  if(mode!=='play'||flying||!L.left||clearT>0)return;
+  if(mode!=='play'||flying||!L.left||clearT>0||hurtT>0)return;
   flying={y:BOWY-R*.2};draw=0;tone(700,.09,'triangle',.08,300);
 }
 function impact(){
@@ -153,6 +157,8 @@ function impact(){
   if(L.stuck.some(s=>angDiff(s.a,a)<GAP)){
     falling.push({x:CX,y:CY+R,ang:-Math.PI/2,vx:(Math.random()-.5)*260,vy:-300,vr:(Math.random()<.5?-1:1)*12});
     flying=null;flash=.35;buzz('crash');tone(1400,.25,'square',.08,500);tone(120,.4,'sawtooth',.1);
+    lives--;hud();
+    if(lives>0){hurtT=1.2;toast(lives>1?lives+' lives left':'Last life!');return}
     mode='over';overAt=performance.now();
     const nb=score>best;if(nb){best=score;try{localStorage.setItem('bs-best',best)}catch(e){}}
     $('why').textContent='Arrow deflected!';$('final').textContent=score;$('fl').textContent='Reached level '+L.n+(stars?` · ${stars} star${stars>1?'s':''}`:'');
@@ -238,7 +244,7 @@ function drawTarget(){
   for(const a of L.stars)star(Math.cos(a)*R*1.13,Math.sin(a)*R*1.13,R*.1,a+Math.PI/2);
   ctx.restore();
   // arrows left, upright in the bullseye (doesn't spin with the target)
-  if(mode!=='start'){
+  if(mode!=='start'&&hurtT<=0){
     const pop=1+bump*.25,fs=Math.round(R*.34*pop);
     ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font=`${fs}px "Lilita One",Nunito,system-ui,sans-serif`;
@@ -271,7 +277,8 @@ function drawQuiver(){
 let last=performance.now();
 function frame(now){
   const dt=Math.min((now-last)/1000,.05);last=now;const t=now/1000;
-  if(L&&!L.cleared&&mode!=='start')spin(dt);
+  if(L&&!L.cleared&&mode!=='start'&&hurtT<=0)spin(dt);
+  if(hurtT>0){hurtT-=dt;if(hurtT<=0&&mode==='play'){score=levelStartScore;stars=levelStartStars;startLevel(L.n,true)}}
   if(L)for(const s of L.stuck)if(s.w>0)s.w=Math.max(0,s.w-dt*3);
   bump=Math.max(0,bump-dt*8);flash=Math.max(0,flash-dt);
   if(flying&&mode==='play'){flying.y-=Math.max(2600,HH*3.2)*dt;if(flying.y<=CY+R)impact()}

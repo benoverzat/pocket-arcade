@@ -62,7 +62,7 @@ const BASE=100,GROW=4,MAX=BASE*1.2,H=22,TOL=3.5,REACH=BASE*1.35;
 const CO=Math.cos(Math.PI/6),SI=Math.sin(Math.PI/6);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=0,HH=0,dpr=1,k=1,kT=1,camY=0,camT=0;
-let stack=[],mov=null,debris=[],fx=[],score=0,combo=0,best=0,hue0=0,mode='start',overAt=0,muted=false,actx=null;
+let stack=[],mov=null,debris=[],fx=[],sparks=[],shake=0,glow=0,score=0,combo=0,best=0,hue0=0,mode='start',overAt=0,muted=false,actx=null;
 
 try{best=+localStorage.getItem('towerdrop-best')||0;muted=localStorage.getItem('arcade-muted')==='1'}catch(e){}
 
@@ -119,7 +119,7 @@ function spawn(){
 function reset(){
   hue0=Math.floor(Math.random()*360);
   stack=[{x:0,z:0,w:BASE,d:BASE,lv:0,y:0,y0:-H*40}];
-  debris=[];fx=[];score=0;combo=0;camY=camT=0;
+  debris=[];fx=[];sparks=[];shake=glow=0;score=0;combo=0;camY=camT=0;
   updateHud();
 }
 function begin(){
@@ -146,9 +146,9 @@ function drop(){
     debris.push({...m,vy:0});mov=null;end();buzz('crash');sound(110,.4,'sawtooth',.12);return;
   }
   if(Math.abs(delta)<=TOL){
-    m[a]=t[a];combo++;buzz('good');
+    m[a]=t[a];combo++;buzz('streak',combo);
     m.w=Math.min(MAX,m.w+GROW);m.d=Math.min(MAX,m.d+GROW);
-    fx.push({b:{...m},t:0});
+    celebrate(m,Math.min(combo,10));
     sound(392*Math.pow(2,Math.min(combo-1,14)/12),.25,'sine',.22);
   }else{
     combo=0;buzz('tap');
@@ -164,6 +164,16 @@ function drop(){
   camT=score*H;
   spawn();updateHud();
 }
+// the longer the streak, the more rings, sparks, glow and shake; the block itself always grows by GROW
+function celebrate(m,lvl){
+  for(let i=0;i<1+Math.floor(lvl/2);i++)fx.push({b:{...m},t:-i*.09,lvl});
+  for(let i=0;i<(lvl-1)*7;i++){
+    const a=Math.random()*Math.PI*2,v=60+Math.random()*(40+lvl*22),e=Math.random()*2-1,side=Math.random()<.5;
+    sparks.push({x:m.x+(side?Math.sign(Math.cos(a)):e)*m.w/2,z:m.z+(side?e:Math.sign(Math.sin(a)))*m.d/2,y:m.y+H/2,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:70+Math.random()*(60+lvl*26),t:.5+Math.random()*(.25+lvl*.05),r:1.6+Math.random()*(1+lvl*.28),h:hueOf(m.lv)+Math.random()*(20+lvl*30)});
+  }
+  if(lvl>=3)sound(588*Math.pow(2,Math.min(combo-1,14)/12),.3,'sine',.03+lvl*.009);
+  if(!reduced&&lvl>=2){shake=lvl*1.1;glow=lvl/10}
+}
 function end(){
   mode='over';overAt=performance.now();
   const nb=score>best;
@@ -178,7 +188,7 @@ function updateHud(){
   $('score').textContent=score;
   $('best').textContent='Best '+best;
   const c=$('combo');
-  if(combo>=2){c.textContent='Perfect ×'+combo;c.classList.add('on')}else c.classList.remove('on');
+  if(combo>=2){c.textContent='Perfect ×'+combo;c.style.fontSize=18+Math.min(combo,10)*1.8+'px';c.classList.add('on')}else c.classList.remove('on');
 }
 
 function act(){
@@ -215,12 +225,14 @@ function frame(now){
   }
   for(const d of debris){d.vy-=900*dt;d.y+=d.vy*dt}
   debris=debris.filter(d=>d.y>camY-HH/k-200);
+  sparks.forEach(s=>{s.vy-=420*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.t-=dt});sparks=sparks.filter(s=>s.t>0);shake*=Math.pow(.004,dt);glow*=Math.pow(.02,dt);
   fx.forEach(f=>f.t+=dt);fx=fx.filter(f=>f.t<.6);
   const ease=reduced?1:1-Math.pow(.004,dt);
   camY+=(camT-camY)*ease;k+=(kT-k)*ease;
 
   ctx.setTransform(dpr,0,0,dpr,0,0);
   sky();
+  if(shake>.2)ctx.translate(Math.sin(now*.09)*shake,Math.cos(now*.117)*shake*.7);
   const t=top(),ts=t.x+t.z;
   const front=[],back=[];
   for(const d of debris)((d.x+d.z>ts||d.y>=t.y+H)?front:back).push(d);
@@ -228,14 +240,19 @@ function frame(now){
   const minY=camY-HH/k;
   for(const b of stack)if(b.y+H>minY)box(b);
   for(const f of fx){
-    const b=f.b,p=f.t/.6,g=6+p*18,y=b.y;
+    if(f.t<0)continue;
+    const b=f.b,p=f.t/.6,g=4+p*(14+f.lvl*9),y=b.y;
     const x0=b.x-b.w/2-g,x1=b.x+b.w/2+g,z0=b.z-b.d/2-g,z1=b.z+b.d/2+g;
-    ctx.globalAlpha=1-p;ctx.strokeStyle='#fff';ctx.lineWidth=2.5;
+    ctx.globalAlpha=1-p;ctx.strokeStyle=f.lvl>=4?`hsl(${hueOf(b.lv)+f.t*400} 100% 80%)`:'#fff';ctx.lineWidth=2+f.lvl*.55;
     ctx.beginPath();[P(x0,y,z0),P(x1,y,z0),P(x1,y,z1),P(x0,y,z1)].forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
     ctx.closePath();ctx.stroke();ctx.globalAlpha=1;
   }
   if(mov)box(mov);
   front.forEach(d=>box(d));
+  if(glow>.02){const x0=t.x-t.w/2,x1=t.x+t.w/2,z0=t.z-t.d/2,z1=t.z+t.d/2,y=t.y+H,q=P(t.x,y,t.z),r=t.w*k*(1.2+glow*1.6);
+    if(mode==='play'){ctx.globalAlpha=glow*.8;poly([P(x0,y,z0),P(x1,y,z0),P(x1,y,z1),P(x0,y,z1)],'#fff');
+      const g=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],r);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.globalAlpha=glow*.8;ctx.fillStyle=g;ctx.fillRect(q[0]-r,q[1]-r,r*2,r*2)}ctx.globalAlpha=1}
+  for(const s of sparks){const q=P(s.x,s.y,s.z);ctx.globalAlpha=Math.min(1,s.t*3);ctx.fillStyle=`hsl(${s.h} 100% 76%)`;ctx.beginPath();ctx.arc(q[0],q[1],s.r*k*1.4,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
   requestAnimationFrame(frame);
 }
 

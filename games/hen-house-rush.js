@@ -1,4 +1,4 @@
-const RESTAURANT='Hen House'; // the restaurant's name: the title, the sign and all in-game text use this
+const RESTAURANT='The Chicken Siblings'; // the restaurant's name: the title, the sign and all in-game text use this
 
 // Run the counter and the fryers of a chicken restaurant. The scene is 100 units wide and 135 tall,
 // anchored to the bottom of the screen; any spare height becomes wall.
@@ -13,10 +13,10 @@ const SHOP=[
 const LOOKS=[['#f3c19b','#5b3420','#e8604c'],['#8d5836','#20140f','#f2b632'],['#d99c6c','#2a1a14','#4a7fd6'],['#f8d5b8','#d78b3a','#8a5cc4'],['#6e4229','#3a2416','#3fae7a'],['#efb992','#8c8c96','#e07fa6']];
 let healed=false,S=1,OX=0,VH=135,OY=0,py=0,day,clock,spawn,guests,pots,stock,up,cash,lives,phase,shopT,pops=[],lost,served,buttons=[];
 
-document.title=RESTAURANT+' Rush';
+document.title=RESTAURANT;
 addEventListener('pointerdown',e=>{py=e.clientY},true); // the shared shell only passes x
 
-const game=kit({key:'henhouserush',title:RESTAURANT+' Rush',
+const game=kit({key:'henhouserush',title:RESTAURANT,
   lines:[`You run ${RESTAURANT}, the busiest chicken place in town.`,'Tap a fryer to cook and tap again when it\'s golden, before it burns. Tap a guest to hand over what they ordered.',`Quick service earns tips. Spend your cash on upgrades after each day. If ${LIVES} guests storm out, you close for good.`,'<small>Keys: C chicken, F fries, D drink, 1 to 4 for guests</small>'],
   resize(G){S=Math.min(G.W/100,G.H/152);OX=(G.W-100*S)/2;VH=G.H/S;OY=VH-135},
   reset(G){lives=LIVES;cash=0;up={fryer:0,oil:0,tray:0,bench:0,tips:0};stock={chicken:0,fries:0,drink:0};pops=[];day=0;nextDay(G)},

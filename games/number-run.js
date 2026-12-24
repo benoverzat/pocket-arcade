@@ -1,15 +1,15 @@
 // The track runs away from the player along z. x is -1.7 (left edge) to 1.7, heights are in the same units.
 const D=5.2,VIEW=62,EDGE=1.7,GAP=9.5,LANES=[-1.1,0,1.1],WALLS=[10,25,50,100,250,500,1000,2500,5000,10000,25000,50000];
-let n,px,want,grab,level,banked,items,nextZ,row,phase,timer,speed,run,bump,bits,pops,length,lives,oops='',mouse=false;
-const LIVES=3;
+let n,px,want,grab,level,banked,items,nextZ,row,phase,timer,speed,run,bump,bits,pops,length,lives,clean,oops='',mouse=false;
+const LIVES=3,HEAL=2; // HEAL: tracks in a row without losing a life that win one back
 const fmt=v=>v<10000?String(v):v<1e6?(v/1000).toFixed(v<1e5?1:0)+'K':(v/1e6).toFixed(1)+'M';
 const APPLY={'+':(a,v)=>a+v,'−':(a,v)=>Math.max(1,a-v),'×':(a,v)=>a*v,'÷':(a,v)=>Math.max(1,Math.ceil(a/v))};
 const label=(op,v)=>op==='÷'?'Half':op+fmt(v); // a heavy ÷ reads as + from far away
 const coin=()=>Math.random()<.5,any=a=>a[Math.floor(Math.random()*a.length)];
 
 const game=kit({key:'numberrun',title:'Number run',
-  lines:['Run down the track and grow your number.','Green numbers are smaller than yours or equal: grab them to add them on. Red ones are bigger and cost you a life.','Pick the better gate, then smash as many walls as you can.',`You have ${LIVES} lives. Lose one and you only start that track again.`,'Slide a finger or the mouse to steer, or use ← →.'],
-  reset(G){lives=LIVES;level=1;banked=0;px=want=0;grab=0;run=0;bits=[];pops=[];bump=0;track(G)},
+  lines:['Run down the track and grow your number.','Green numbers are smaller than yours or equal: grab them to add them on. Red ones are bigger and cost you a life.','Pick the better gate, then smash as many walls as you can.',`You have ${LIVES} lives. Lose one and you only start that track again. Finish ${HEAL} tracks in a row without losing one to win a life back.`,'Slide a finger or the mouse to steer, or use ← →.'],
+  reset(G){lives=LIVES;clean=0;level=1;banked=0;px=want=0;grab=0;run=0;bits=[];pops=[];bump=0;track(G)},
   move(G,x,type){mouse=type==='mouse';if(mouse)want=clamp((x-G.W/2)/unit(G),-1.45,1.45)},
   press(G){if(fingers.size<2)grab=want},
   drag(G,dx){if(!mouse)want=clamp(grab+dx/unit(G)*1.25,-1.45,1.45)},
@@ -60,7 +60,7 @@ function spawn(){
 function burst(x,y,z,col,k=12){for(let i=0;i<k;i++)bits.push({x,y,z,vx:rand(-2.6,2.6),vy:rand(1.5,6),vz:rand(-1,5),r:rand(.04,.12),t:rand(.35,.8),col})}
 function pop(x,text,good){pops=pops.slice(-1);pops.push({x,text,good,t:.65})}
 function meet(G,i){
-  if(i.v>n){burst(px,.7,0,'#ffc928',22);const why=`${fmt(i.v)} was bigger than your ${fmt(n)}!`;
+  if(i.v>n){clean=0;burst(px,.7,0,'#ffc928',22);const why=`${fmt(i.v)} was bigger than your ${fmt(n)}!`;
     if(--lives>0){phase='hurt';timer=1.6;oops=why;buzz('crash');G.tone(110,.45,'sawtooth',.12,60)}else G.end(why);
     return}
   i.gone=true;n+=i.v;bump=1;score(G);buzz('tap');pop(i.x,'+'+fmt(i.v),true);burst(i.x,.6,0,'#3ee08f',8);G.tone(420+Math.min(row,30)*14,.12,'triangle',.12,700+Math.min(row,30)*18);
@@ -75,7 +75,11 @@ function wall(G,i){
   i.gone=true;const b=Math.ceil(i.v/5);banked+=b;score(G);bump=1;pop(0,'Bonus +'+fmt(b),true);buzz('good');G.tone(180,.18,'square',.07,90);
   for(let k=0;k<5;k++)burst(-1.4+k*.7,rand(.4,1.4),.2,k%2?'#ff7aa8':'#ffd0df',6);
 }
-function bank(G,why){phase='bank';timer=1.5;banked+=n;G.note(why||'Banked '+fmt(n)+'!');n=0;score(G);buzz('good');G.tone(523,.4,'triangle',.13,1046)}
+function bank(G,why){
+  phase='bank';timer=1.5;banked+=n;clean++;
+  const back=lives<LIVES&&clean>=HEAL;if(back){lives++;clean=0;timer=2;buzz('streak',4);G.tone(784,.5,'triangle',.12,1568)}
+  G.note(back?'You won a life back!':why||'Banked '+fmt(n)+'!');n=0;score(G);if(!back)buzz('good');G.tone(523,.4,'triangle',.13,1046);
+}
 
 function scene(G,c,t){
   const{W,H}=G,u=unit(G),hor=H*.25,drop=H*.5,s=z=>u*D/(z+D),X=(x,z)=>W/2+x*s(z),Y=(y,z)=>hor+drop*D/(z+D)-y*s(z);
@@ -116,6 +120,7 @@ function scene(G,c,t){
   const bx=16,by=58,bw=Math.min(110,W*.28);c.fillStyle='rgba(20,30,80,.35)';c.beginPath();c.roundRect(bx,by,bw,10,5);c.fill();c.fillStyle='#ffc928';c.beginPath();c.roundRect(bx,by,Math.max(10,bw*clamp(length.done/length.all,0,1)),10,5);c.fill();
   c.fillStyle='#fff';c.textAlign='left';c.font='700 14px Rubik,system-ui,sans-serif';c.fillText('Track '+level,bx,by+28);
   for(let i=0;i<LIVES;i++){c.save();c.translate(bx+10+i*25,by+47);c.fillStyle=i<lives?'#ff3f62':'rgba(20,30,80,.35)';c.beginPath();c.moveTo(0,9);c.bezierCurveTo(-15,-1,-8,-12,0,-4.5);c.bezierCurveTo(8,-12,15,-1,0,9);c.fill();c.restore()}
+  if(lives<LIVES&&G.mode==='play'){const k=HEAL-clean;c.fillStyle='#fff';c.fillText(k+(k>1?' clean tracks':' clean track')+' for a life',bx,by+76)}
   if(phase==='hurt'&&G.mode==='play'){
     const say=(str,size,y,col)=>{c.font=`900 ${size}px Rubik,system-ui,sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=size*.28;c.strokeStyle='#2a1a6e';c.strokeText(str,W/2,y);c.fillStyle=col;c.fillText(str,W/2,y)},f=Math.min(24,W*.056);
     say(oops,f,H*.42,'#fff');say(lives>1?lives+' lives left':'Last life!',f*1.5,H*.42+f*2,'#ffc928');

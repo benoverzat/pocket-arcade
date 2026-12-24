@@ -21,6 +21,10 @@ p{margin:0}
 #menu{gap:14px}
 #menu header{padding-right:52px}
 #menu header p{margin-top:6px}
+#level{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:26px;background:#ffffff1f}
+#level button{min-height:44px;border-radius:22px;background:none;font-weight:700}
+#level button[aria-pressed=true]{background:#fff;color:#1b1450}
+#levelnote{margin-top:8px;font-size:15px}
 #cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:8px}
 #cats button{background:var(--c);border-radius:14px;padding:10px 14px;min-height:62px;text-align:left;display:flex;flex-direction:column;justify-content:center;transition:transform .15s}
 #cats button:hover{transform:translateY(-2px)}
@@ -38,7 +42,8 @@ p{margin:0}
 #time i{display:block;height:100%;border-radius:5px;background:#ffc928;transform-origin:left}
 #time.low i{background:#ff5a5f}
 #card{background:var(--c);border-radius:20px;padding:18px 20px 22px;flex:0 1 auto;min-height:150px;display:flex;flex-direction:column;gap:8px}
-#topic{font-weight:700;font-size:15px}
+.tag{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;font-weight:700;font-size:15px}
+#hard{background:#ffc928;color:#2a1a00;border-radius:12px;padding:2px 10px}
 #q{font-size:clamp(21px,5.4vw,29px);line-height:1.25;font-weight:700;margin:auto 0;text-wrap:balance}
 #answers{display:grid;gap:10px;margin-top:14px}
 #answers button{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;color:#1b1450;border-radius:14px;padding:10px 14px;min-height:56px;font-weight:700;font-size:18px;line-height:1.25}
@@ -63,12 +68,13 @@ p{margin:0}
 <button id="mute"></button>
 <main id="menu">
   <header><h1>Trivia Night</h1><p>Answer fast for more points. You have 3 lives, and 5 right in a row wins one back.</p></header>
+  <div><div id="level" role="group" aria-label="Difficulty"><button data-level="mixed">Mixed</button><button data-level="hard">Hard only</button></div><p id="levelnote"></p></div>
   <div id="cats"></div>
 </main>
 <main id="quiz" hidden>
   <div class="bar"><div id="score">0</div><div id="lives" role="img"></div><div id="streak"></div></div>
   <div id="time"><i></i></div>
-  <section id="card"><div id="topic"></div><h2 id="q"></h2></section>
+  <section id="card"><div class="tag"><span id="topic"></span><b id="hard" hidden>Hard, double points</b></div><h2 id="q"></h2></section>
   <div id="answers"></div>
   <div id="foot"><p id="msg" role="status"></p><button id="next" class="go" hidden>Next</button></div>
 </main>

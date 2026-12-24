@@ -1,6 +1,6 @@
 // Every question in Trivia Night. One question per line:
 //   Question | right answer | wrong answer | wrong answer | wrong answer
-// The game shuffles the answers. To add a question, add a line. To add a category, copy a whole { ... } block.
+// Each category has two lists: questions (easier) and hard (worth double points). The game shuffles the answers. To add a question, add a line. To add a category, copy a whole { ... } block.
 const TRIVIA=[
 {id:'broadway',name:'Broadway shows',color:'#c2255c',questions:`
 Who wrote the music, lyrics and book for Hamilton?|Lin-Manuel Miranda|Stephen Schwartz|Jason Robert Brown|Robert Lopez
@@ -103,6 +103,47 @@ Which founding father narrates much of Hamilton and shoots its hero?|Aaron Burr|
 Which musical is about the signing of the Declaration of Independence?|1776|Hamilton|Assassins|Parade
 Which Gershwin opera is set on Catfish Row?|Porgy and Bess|Of Thee I Sing|Lady, Be Good|Girl Crazy
 In The Phantom of the Opera, in which city is the opera house?|Paris|Vienna|Milan|London
+`,hard:`
+Which musical won the first Tony Award for Best Musical, in 1949?|Kiss Me, Kate|South Pacific|Brigadoon|Finian's Rainbow
+Which 1927 show by Kern and Hammerstein is set on a Mississippi riverboat?|Show Boat|Sunny|Sweet Adeline|Big River
+Which was the first musical to win the Pulitzer Prize for Drama?|Of Thee I Sing|Oklahoma!|South Pacific|Fiorello!
+Which musical about New York mayor La Guardia won a Pulitzer Prize?|Fiorello!|Tenderloin|Wonderful Town|The Rothschilds
+Sunday in the Park with George is about which painter?|Georges Seurat|Georges Braque|Paul Signac|Claude Monet
+Pacific Overtures is about the opening of which country to the West?|Japan|China|Korea|Hawaii
+Sondheim's A Little Night Music is based on a film by which director?|Ingmar Bergman|Federico Fellini|Jean Renoir|François Truffaut
+The musical Nine is based on which Fellini film?|8½|La Dolce Vita|Amarcord|La Strada
+Sweet Charity is based on which Fellini film?|Nights of Cabiria|La Strada|Juliet of the Spirits|I Vitelloni
+The musical Carousel is based on which play?|Liliom|Green Grow the Lilacs|Anna Christie|The Matchmaker
+Oklahoma! is based on which play?|Green Grow the Lilacs|Liliom|Picnic|The Rainmaker
+Hello, Dolly! is based on which Thornton Wilder play?|The Matchmaker|Our Town|The Skin of Our Teeth|The Long Christmas Dinner
+She Loves Me and the film You've Got Mail share which source play?|Parfumerie|Liliom|Tovarich|The Guardsman
+The Most Happy Fella was written by which composer?|Frank Loesser|Jule Styne|Burton Lane|Harold Rome
+Who composed the musical The Light in the Piazza?|Adam Guettel|Michael John LaChiusa|Jason Robert Brown|Craig Carnelia
+Adam Guettel is the grandson of which Broadway composer?|Richard Rodgers|Jerome Kern|Kurt Weill|Harold Arlen
+Who composed the musical Parade?|Jason Robert Brown|Adam Guettel|Stephen Flaherty|Frank Wildhorn
+Parade dramatizes the trial of which factory manager?|Leo Frank|Alfred Dreyfus|Nicola Sacco|Julius Rosenberg
+Who composed Caroline, or Change?|Jeanine Tesori|Lucy Simon|Mary Rodgers|Tom Kitt
+Fun Home is based on a graphic memoir by whom?|Alison Bechdel|Marjane Satrapi|Lynda Barry|Roz Chast
+Which musical is about a mother living with bipolar disorder?|Next to Normal|Falsettos|Grey Gardens|A New Brain
+Who composed Falsettos?|William Finn|Stephen Flaherty|Jonathan Larson|David Yazbek
+Who composed The Band's Visit?|David Yazbek|William Finn|Dave Malloy|Michael Friedman
+Natasha, Pierre & The Great Comet of 1812 adapts part of which novel?|War and Peace|Anna Karenina|Eugene Onegin|Doctor Zhivago
+Hadestown was written by which singer-songwriter?|Anaïs Mitchell|Regina Spektor|Ingrid Michaelson|Aimee Mann
+Ragtime is based on a novel by which author?|E. L. Doctorow|John Dos Passos|Sinclair Lewis|Theodore Dreiser
+What was the longest-running musical in Broadway history when it closed in 2023?|The Phantom of the Opera|Cats|Les Misérables|A Chorus Line
+Which musical ran off-Broadway for 42 years from 1960?|The Fantasticks|The Threepenny Opera|Nunsense|Forever Plaid
+Which was the first play by a Black woman produced on Broadway?|A Raisin in the Sun|Trouble in Mind|For Colored Girls|The Colored Museum
+Which August Wilson play in his Century Cycle is set in the 1920s?|Ma Rainey's Black Bottom|Seven Guitars|Jitney|King Hedley II
+In which city are most of August Wilson's Century Cycle plays set?|Pittsburgh|Chicago|Detroit|Cleveland
+Who wrote Glengarry Glen Ross?|David Mamet|Sam Shepard|John Guare|Lanford Wilson
+Who wrote Six Degrees of Separation?|John Guare|David Mamet|A. R. Gurney|Donald Margulies
+Who wrote August: Osage County?|Tracy Letts|Adam Rapp|Bruce Norris|Neil LaBute
+Which playwright has won Pulitzers for both Ruined and Sweat?|Lynn Nottage|Suzan-Lori Parks|Paula Vogel|Annie Baker
+Who wrote Topdog/Underdog?|Suzan-Lori Parks|Lynn Nottage|Katori Hall|Jackie Sibblies Drury
+Who wrote The Heidi Chronicles?|Wendy Wasserstein|Beth Henley|Marsha Norman|Paula Vogel
+Which caricaturist hid his daughter Nina's name in his theater drawings?|Al Hirschfeld|Sam Norkin|Edward Gorey|David Levine
+Which theater hosted the original run of Hamilton on Broadway?|Richard Rodgers Theatre|Majestic Theatre|Gershwin Theatre|Shubert Theatre
+Which performer has won the most competitive Tony Awards for acting?|Audra McDonald|Angela Lansbury|Julie Harris|Patti LuPone
 `},
 {id:'screen',name:'Movies & TV',color:'#5f3dc4',questions:`
 Who directed Jaws and E.T.?|Steven Spielberg|George Lucas|Ridley Scott|Robert Zemeckis
@@ -205,6 +246,47 @@ Which comedy show opens live from Studio 8H in New York?|Saturday Night Live|The
 Who hosted a self-titled talk show that ran from 1986 to 2011?|Oprah Winfrey|Ellen DeGeneres|Phil Donahue|Rosie O'Donnell
 Which puppeteer created the Muppets?|Jim Henson|Frank Oz|Shari Lewis|Fred Rogers
 On Sesame Street, where does Oscar the Grouch live?|In a trash can|In a cave|Under a bridge|In a tree
+`,hard:`
+Who directed The Seventh Seal?|Ingmar Bergman|Andrei Tarkovsky|Carl Theodor Dreyer|Luis Buñuel
+Who directed Seven Samurai?|Akira Kurosawa|Yasujirō Ozu|Kenji Mizoguchi|Masaki Kobayashi
+Who directed Tokyo Story?|Yasujirō Ozu|Akira Kurosawa|Mikio Naruse|Kenji Mizoguchi
+Who directed Bicycle Thieves?|Vittorio De Sica|Roberto Rossellini|Luchino Visconti|Federico Fellini
+Who directed Breathless in 1960?|Jean-Luc Godard|François Truffaut|Claude Chabrol|Éric Rohmer
+Who directed The 400 Blows?|François Truffaut|Jean-Luc Godard|Alain Resnais|Louis Malle
+Who directed Metropolis in 1927?|Fritz Lang|F. W. Murnau|G. W. Pabst|Robert Wiene
+Who directed the silent vampire film Nosferatu?|F. W. Murnau|Fritz Lang|Tod Browning|Paul Leni
+Who directed Battleship Potemkin?|Sergei Eisenstein|Dziga Vertov|Vsevolod Pudovkin|Alexander Dovzhenko
+Who directed Solaris and Stalker?|Andrei Tarkovsky|Sergei Parajanov|Aleksandr Sokurov|Elem Klimov
+Which was the first film to win all five major Academy Awards?|It Happened One Night|Gone with the Wind|Casablanca|One Flew Over the Cuckoo's Nest
+Who was the first Black performer to win an Academy Award?|Hattie McDaniel|Sidney Poitier|Dorothy Dandridge|Butterfly McQueen
+Who has won the most Academy Awards for acting?|Katharine Hepburn|Meryl Streep|Ingrid Bergman|Jack Nicholson
+Who was the first woman nominated for the Best Director Oscar?|Lina Wertmüller|Jane Campion|Agnès Varda|Ida Lupino
+Which film won Best Picture over Citizen Kane?|How Green Was My Valley|The Maltese Falcon|Sergeant York|Suspicion
+Who was the cinematographer of Citizen Kane?|Gregg Toland|James Wong Howe|Freddie Young|Conrad Hall
+Who edited Raging Bull and many other Scorsese films?|Thelma Schoonmaker|Verna Fields|Dede Allen|Anne V. Coates
+Who composed the score for Psycho?|Bernard Herrmann|Max Steiner|Franz Waxman|Miklós Rózsa
+Who composed the score for The Good, the Bad and the Ugly?|Ennio Morricone|Nino Rota|Luis Bacalov|Riz Ortolani
+Who composed the score for The Godfather?|Nino Rota|Ennio Morricone|Henry Mancini|Elmer Bernstein
+Yojimbo was remade without permission as which Western?|A Fistful of Dollars|High Plains Drifter|Django Unchained|The Magnificent Seven
+What is the name of the spaceship in Alien?|Nostromo|Sulaco|Discovery One|Event Horizon
+What is the name of the computer in 2001: A Space Odyssey?|HAL 9000|WOPR|Skynet|Mother
+What is the test used to spot replicants in Blade Runner?|Voight-Kampff|Turing-Kasparov|Rorschach-Dent|Tyrell-Bryant
+Blade Runner is based on a novel by which author?|Philip K. Dick|William Gibson|Harlan Ellison|Alfred Bester
+In which city is The Third Man set?|Vienna|Berlin|Prague|Budapest
+Who played Harry Lime in The Third Man?|Orson Welles|Joseph Cotten|Trevor Howard|James Mason
+Who played the title role in Lawrence of Arabia?|Peter O'Toole|Omar Sharif|Alec Guinness|Albert Finney
+Which film was the first to receive an NC-17 rating?|Henry & June|Showgirls|Crash|Bad Lieutenant
+Which film movement did Lars von Trier and Thomas Vinterberg launch in 1995?|Dogme 95|French New Wave|Mumblecore|Italian neorealism
+Who created The Twilight Zone?|Rod Serling|Gene Roddenberry|Irwin Allen|Alfred Hitchcock
+Who created The Wire?|David Simon|David Chase|David Milch|Steven Bochco
+In which city is The Wire set?|Baltimore|Philadelphia|Detroit|Washington, D.C.
+Which 1983 TV finale set a US record for viewers of a scripted episode?|M*A*S*H|Dallas|The Fugitive|Happy Days
+Who shot J.R. on Dallas?|Kristin Shepard|Sue Ellen Ewing|Cliff Barnes|Dusty Farlow
+In Twin Peaks, whose murder does Agent Cooper investigate?|Laura Palmer|Audrey Horne|Donna Hayward|Maddy Ferguson
+What is the name of the ship in the series Firefly?|Serenity|Rocinante|Galactica|Moya
+Which show was a spin-off of Happy Days, set in Milwaukee?|Laverne & Shirley|Mork & Mindy|Joanie Loves Chachi|Three's Company
+In I Love Lucy, what is Lucy's maiden name?|McGillicuddy|MacGuffin|Mertz|O'Malley
+Who created The Prisoner and starred as Number Six?|Patrick McGoohan|Patrick Macnee|Roger Moore|Leo McKern
 `},
 {id:'music',name:'Music',color:'#d9480f',questions:`
 How many keys does a standard piano have?|88|76|92|100
@@ -307,6 +389,47 @@ Which instrument is the largest in the violin family?|Double bass|Cello|Viola|Ha
 Which wind instrument has a double reed and tunes the orchestra?|Oboe|Flute|Clarinet|French horn
 Which instrument is played by moving a slide in and out?|Trombone|Trumpet|Tuba|Bugle
 Which Scottish instrument uses a bag of air and pipes?|Bagpipes|Accordion|Concertina|Hurdy-gurdy
+`,hard:`
+Which composer wrote the Goldberg Variations?|Bach|Handel|Scarlatti|Couperin
+Which composer wrote the Enigma Variations?|Elgar|Holst|Vaughan Williams|Delius
+Which composer wrote Peer Gynt's incidental music?|Grieg|Sibelius|Nielsen|Svendsen
+Which composer wrote Finlandia?|Sibelius|Grieg|Nielsen|Rautavaara
+Which composer wrote the opera Peter Grimes?|Benjamin Britten|Michael Tippett|William Walton|Ralph Vaughan Williams
+Which composer wrote the opera Wozzeck?|Alban Berg|Arnold Schoenberg|Anton Webern|Paul Hindemith
+Which composer wrote Pictures at an Exhibition?|Mussorgsky|Borodin|Rimsky-Korsakov|Balakirev
+Who made the best-known orchestral version of Pictures at an Exhibition?|Ravel|Debussy|Rimsky-Korsakov|Stravinsky
+Which composer wrote Scheherazade?|Rimsky-Korsakov|Borodin|Glinka|Mussorgsky
+Which composer wrote the piano pieces called Gymnopédies?|Erik Satie|Claude Debussy|Francis Poulenc|Gabriel Fauré
+Which composer wrote the Quartet for the End of Time in a prison camp?|Olivier Messiaen|Darius Milhaud|Francis Poulenc|Pierre Boulez
+Which composer is famous for 4′33″?|John Cage|Philip Glass|Steve Reich|Morton Feldman
+Who composed the minimalist work In C?|Terry Riley|Steve Reich|La Monte Young|John Adams
+Who composed the opera Einstein on the Beach?|Philip Glass|John Adams|Steve Reich|Meredith Monk
+Which composer originally dedicated his Third Symphony to Napoleon?|Beethoven|Schubert|Haydn|Berlioz
+Which composer wrote the Symphonie fantastique?|Berlioz|Saint-Saëns|Franck|Bizet
+Who completed Mozart's Requiem?|Franz Süssmayr|Antonio Salieri|Joseph Haydn|Johann Hummel
+What does the K in a Mozart K number stand for?|Köchel|Klavier|Kapelle|Köln
+Which mode is played on the white keys from D to D?|Dorian|Phrygian|Lydian|Mixolydian
+What interval was nicknamed the devil in music?|Tritone|Minor second|Perfect fourth|Major seventh
+How many sharps are in the key of A major?|3|2|4|5
+What is the relative minor of C major?|A minor|E minor|D minor|C minor
+Which clef do violas usually read?|Alto clef|Treble clef|Bass clef|Tenor clef
+Which 1959 Miles Davis album opens with So What?|Kind of Blue|Bitches Brew|Birth of the Cool|Sketches of Spain
+Which 1965 John Coltrane album is a four-part suite?|A Love Supreme|Giant Steps|Blue Train|My Favorite Things
+Who wrote the jazz standard Take Five?|Paul Desmond|Dave Brubeck|Gerry Mulligan|Joe Morello
+Which pianist wrote Round Midnight?|Thelonious Monk|Bud Powell|Bill Evans|Art Tatum
+Which guitarist was known for playing with two working left-hand fingers?|Django Reinhardt|Charlie Christian|Wes Montgomery|Les Paul
+Which bluesman is said to have sold his soul at a crossroads?|Robert Johnson|Charley Patton|Son House|Blind Lemon Jefferson
+Who produced most of the Beatles' recordings?|George Martin|Phil Spector|Glyn Johns|Joe Meek
+Who was the bassist of the Who?|John Entwistle|John Paul Jones|Bill Wyman|Jack Bruce
+Which rock band is named after an 18th-century farming pioneer?|Jethro Tull|Uriah Heep|Steely Dan|Mott the Hoople
+Which Manchester band became New Order after its singer died?|Joy Division|The Smiths|Buzzcocks|The Fall
+Which producer is known for the Wall of Sound?|Phil Spector|Brian Wilson|Joe Meek|Quincy Jones
+Which Beach Boys album was released in May 1966?|Pet Sounds|Surf's Up|Smiley Smile|Today!
+What was the first music video shown on MTV?|Video Killed the Radio Star|You Better Run|Rapture|Money for Nothing
+Which country singer's real name was Virginia Hensley?|Patsy Cline|Kitty Wells|Tammy Wynette|June Carter
+Which instrument is played without being touched?|Theremin|Ondes Martenot|Glass harmonica|Mellotron
+Which rapper won the Pulitzer Prize for Music in 2018?|Kendrick Lamar|Jay-Z|J. Cole|Nas
+Which Nigerian musician pioneered Afrobeat?|Fela Kuti|King Sunny Adé|Youssou N'Dour|Manu Dibango
 `},
 {id:'science',name:'Science',color:'#1971c2',questions:`
 What is the chemical symbol for gold?|Au|Ag|Go|Gd
@@ -409,6 +532,47 @@ What green pigment lets plants capture light?|Chlorophyll|Melanin|Keratin|Hemogl
 Which part of a plant takes in water from soil?|Roots|Leaves|Petals|Stamens
 What is the unit of electric current?|Ampere|Volt|Ohm|Watt
 What kind of lens is thicker in the middle than at the edges?|Convex|Concave|Flat|Prismatic
+`,hard:`
+Which element is named after the creator of the periodic table?|Mendelevium|Einsteinium|Nobelium|Curium
+Which element has the highest melting point of any metal?|Tungsten|Osmium|Titanium|Platinum
+Which element is named after the Greek word for stranger?|Xenon|Krypton|Argon|Neon
+Which Swedish village gave its name to four elements?|Ytterby|Uppsala|Kiruna|Falun
+What is the chemical symbol for tungsten?|W|Tu|Tg|T
+What is the chemical symbol for antimony?|Sb|An|At|Am
+What is the atomic number of uranium?|92|88|94|90
+What is the most abundant element in Earth's crust?|Oxygen|Silicon|Aluminum|Iron
+What is the most abundant metal in Earth's crust?|Aluminum|Iron|Calcium|Magnesium
+What is the acid in ant stings, named for the insect?|Formic acid|Lactic acid|Citric acid|Oxalic acid
+What is the common name for nitrous oxide?|Laughing gas|Marsh gas|Tear gas|Mustard gas
+What is Avogadro's number approximately?|6.02 × 10²³|3.14 × 10²³|9.81 × 10²³|1.60 × 10²³
+What does the P stand for in ATP?|Phosphate|Protein|Potassium|Phenol
+Which cell structure makes proteins?|Ribosome|Lysosome|Golgi apparatus|Centriole
+Which base does RNA use in place of thymine?|Uracil|Guanine|Cytosine|Adenine
+Which phase of mitosis lines chromosomes up at the cell's middle?|Metaphase|Prophase|Anaphase|Telophase
+What is the study of fungi called?|Mycology|Phycology|Bryology|Entomology
+Which bone in the neck is not joined directly to any other bone?|Hyoid|Atlas|Clavicle|Axis
+What is the medical name for the shoulder blade?|Scapula|Clavicle|Sternum|Ulna
+What is the medical name for the voice box?|Larynx|Pharynx|Trachea|Epiglottis
+Which part of the brain controls balance and coordination?|Cerebellum|Hippocampus|Amygdala|Thalamus
+Which part of the brain is shaped like a seahorse and helps form memories?|Hippocampus|Amygdala|Hypothalamus|Cerebellum
+Which blood type is the universal red cell donor?|O negative|AB positive|A positive|O positive
+What is a deficiency of vitamin B1 called?|Beriberi|Pellagra|Rickets|Scurvy
+What is a deficiency of niacin called?|Pellagra|Beriberi|Goiter|Rickets
+What is the boundary around a black hole called?|Event horizon|Roche limit|Photosphere|Ergosphere
+What is the maximum mass of a stable white dwarf called?|Chandrasekhar limit|Roche limit|Eddington limit|Hayashi limit
+Which moon of Jupiter is the most volcanically active body known?|Io|Europa|Callisto|Ganymede
+Which moon of Neptune orbits backward?|Triton|Nereid|Proteus|Charon
+What is the largest volcano in the solar system?|Olympus Mons|Mauna Loa|Maat Mons|Arsia Mons
+Who discovered Uranus in 1781?|William Herschel|Johann Galle|Clyde Tombaugh|Giovanni Cassini
+Who discovered Pluto in 1930?|Clyde Tombaugh|Percival Lowell|Edwin Hubble|Gerard Kuiper
+Who discovered pulsars as a graduate student in 1967?|Jocelyn Bell Burnell|Vera Rubin|Cecilia Payne|Henrietta Leavitt
+What is the SI unit of magnetic flux density?|Tesla|Weber|Henry|Gauss
+What is the SI unit of electrical capacitance?|Farad|Henry|Siemens|Coulomb
+Which law says pressure and volume of a gas are inversely related?|Boyle's law|Charles's law|Hooke's law|Ohm's law
+Which law relates the stretch of a spring to the force on it?|Hooke's law|Boyle's law|Snell's law|Faraday's law
+Which particle carries the strong force between quarks?|Gluon|Photon|W boson|Graviton
+In which geological period did the dinosaurs other than birds die out?|Cretaceous|Jurassic|Triassic|Permian
+Which supercontinent began to break apart about 175 million years ago?|Pangaea|Gondwana|Laurasia|Rodinia
 `},
 {id:'geography',name:'Geography',color:'#2b8a3e',questions:`
 What is the capital of Australia?|Canberra|Sydney|Melbourne|Perth
@@ -511,6 +675,47 @@ Which mountain range runs along South America's west coast?|Andes|Rockies|Atlas|
 Which desert covers part of Mongolia and northern China?|Gobi|Sahara|Atacama|Kalahari
 Which very dry desert is in northern Chile?|Atacama|Patagonian|Sonoran|Namib
 Which country is made up of more than 17,000 islands?|Indonesia|Maldives|New Zealand|Cuba
+`,hard:`
+What is the capital of Kazakhstan?|Astana|Almaty|Bishkek|Shymkent
+What is the capital of Myanmar?|Naypyidaw|Yangon|Mandalay|Bago
+What is the capital of Burkina Faso?|Ouagadougou|Bamako|Niamey|Lomé
+What is the capital of Bhutan?|Thimphu|Paro|Kathmandu|Punakha
+What is the capital of Mongolia?|Ulaanbaatar|Astana|Ulan-Ude|Bishkek
+What is the capital of Slovenia?|Ljubljana|Bratislava|Zagreb|Maribor
+What is the capital of Moldova?|Chișinău|Tiraspol|Minsk|Skopje
+What is the capital of Eritrea?|Asmara|Djibouti|Massawa|Mogadishu
+What is the capital of Madagascar?|Antananarivo|Toamasina|Maputo|Moroni
+What is the capital of Suriname?|Paramaribo|Georgetown|Cayenne|Willemstad
+What is the capital of Belize?|Belmopan|Belize City|San Ignacio|Orange Walk
+What is the capital of Liechtenstein?|Vaduz|Schaan|Bern|Andorra la Vella
+What is the capital of Papua New Guinea?|Port Moresby|Lae|Honiara|Suva
+What is the capital of Vanuatu?|Port Vila|Suva|Apia|Nukuʻalofa
+What is the capital of Azerbaijan?|Baku|Yerevan|Tbilisi|Ganja
+What is the capital of Montenegro?|Podgorica|Kotor|Sarajevo|Pristina
+What is the capital of Ivory Coast?|Yamoussoukro|Abidjan|Accra|Bouaké
+What is the capital of Tanzania?|Dodoma|Dar es Salaam|Arusha|Zanzibar City
+What is the capital of South Dakota?|Pierre|Rapid City|Sioux Falls|Bismarck
+What is the capital of Vermont?|Montpelier|Burlington|Rutland|Concord
+What is the capital of Kentucky?|Frankfort|Louisville|Lexington|Bowling Green
+What is the capital of Nevada?|Carson City|Las Vegas|Reno|Henderson
+Which two countries are doubly landlocked?|Liechtenstein and Uzbekistan|Laos and Bhutan|Austria and Chad|Andorra and Nepal
+Which country is completely surrounded by South Africa?|Lesotho|Eswatini|Botswana|Malawi
+What is the only country crossed by both the equator and the Tropic of Capricorn?|Brazil|Indonesia|Kenya|Australia
+Which country has the most time zones, counting its overseas territories?|France|Russia|United States|United Kingdom
+What is the deepest lake in the world?|Lake Baikal|Lake Tanganyika|Caspian Sea|Crater Lake
+What is the largest lake in Africa by area?|Lake Victoria|Lake Tanganyika|Lake Malawi|Lake Chad
+Which seat of national government sits at the highest altitude?|La Paz|Quito|Bogotá|Addis Ababa
+What is the longest river in Europe?|Volga|Danube|Dnieper|Rhine
+Which river forms much of the border between China and Russia?|Amur|Lena|Ob|Yenisei
+Which strait separates Spain and Morocco?|Strait of Gibraltar|Strait of Messina|Bosporus|Dardanelles
+Which strait separates Sicily from mainland Italy?|Strait of Messina|Strait of Bonifacio|Strait of Otranto|Strait of Gibraltar
+Which strait separates Tasmania from mainland Australia?|Bass Strait|Cook Strait|Torres Strait|Foveaux Strait
+Which strait divides New Zealand's North and South Islands?|Cook Strait|Bass Strait|Foveaux Strait|Tasman Strait
+What is the only national flag that is not a rectangle or a square?|Nepal|Bhutan|Qatar|Switzerland
+Which country was formerly called Ceylon?|Sri Lanka|Myanmar|Maldives|Bangladesh
+Which country was formerly called Upper Volta?|Burkina Faso|Mali|Benin|Niger
+Which country was formerly called Dahomey?|Benin|Togo|Ghana|Burkina Faso
+On which island is Mount Erebus?|Ross Island|Heard Island|South Georgia|Deception Island
 `},
 {id:'history',name:'History',color:'#8a5a19',questions:`
 In what year did World War II end?|1945|1943|1947|1950
@@ -613,6 +818,47 @@ Which Chinese emperor was buried with the Terracotta Army?|Qin Shi Huang|Kublai 
 What were Japan's warrior nobles called?|Samurai|Ninja|Ronin|Shogun
 In what year did the Soviet Union dissolve?|1991|1989|1985|1995
 Which system of racial separation ended in South Africa in the 1990s?|Apartheid|Feudalism|Partition|Prohibition
+`,hard:`
+Which treaty ended the Thirty Years' War?|Peace of Westphalia|Peace of Augsburg|Treaty of Utrecht|Treaty of Tilsit
+Which treaty divided new lands between Spain and Portugal in 1494?|Treaty of Tordesillas|Treaty of Zaragoza|Treaty of Utrecht|Treaty of Madrid
+Which treaty ended the War of 1812?|Treaty of Ghent|Jay's Treaty|Treaty of Paris|Treaty of Fort Wayne
+Which treaty ended the Russo-Japanese War?|Treaty of Portsmouth|Treaty of Shimonoseki|Treaty of Kanagawa|Treaty of Nerchinsk
+Which 1555 agreement let German princes choose Lutheranism or Catholicism?|Peace of Augsburg|Edict of Nantes|Peace of Westphalia|Edict of Worms
+Which French king issued the Edict of Nantes?|Henry IV|Louis XIII|Francis I|Louis XIV
+In what year did the Western Roman Empire traditionally fall?|476|410|527|395
+In what year did Constantinople fall to the Ottomans?|1453|1204|1492|1389
+Which sultan captured Constantinople?|Mehmed II|Suleiman I|Selim I|Bayezid I
+Which Byzantine emperor had the Hagia Sophia rebuilt?|Justinian I|Constantine XI|Heraclius|Basil II
+Which Roman emperor made Christianity legal with the Edict of Milan?|Constantine|Diocletian|Marcus Aurelius|Hadrian
+Which emperor wrote the Meditations?|Marcus Aurelius|Hadrian|Trajan|Julian
+Which emperor split Roman rule among four men, the Tetrarchy?|Diocletian|Constantine|Aurelian|Septimius Severus
+At which battle did Alexander defeat Darius III for the last time?|Gaugamela|Issus|Granicus|Hydaspes
+At which 480 BC naval battle did the Greeks beat Persia?|Salamis|Marathon|Plataea|Thermopylae
+Which battle saw Hannibal destroy a huge Roman army in 216 BC?|Cannae|Zama|Lake Trasimene|Trebia
+At which battle was Hannibal finally defeated?|Zama|Cannae|Metaurus|Ilipa
+Which Frankish leader won the Battle of Tours in 732?|Charles Martel|Pepin the Short|Charlemagne|Clovis I
+Which dynasty built most of the Great Wall seen today?|Ming|Qin|Han|Tang
+What was the last imperial dynasty of China?|Qing|Ming|Song|Yuan
+Which Chinese admiral led treasure voyages in the early 1400s?|Zheng He|Koxinga|Sun Tzu|Li Bai
+Which Mughal emperor built the Taj Mahal?|Shah Jahan|Akbar|Aurangzeb|Babur
+Which Indian emperor embraced Buddhism after the Kalinga War?|Ashoka|Chandragupta Maurya|Harsha|Kanishka
+Which Mali ruler made a famously rich pilgrimage to Mecca in 1324?|Mansa Musa|Sundiata Keita|Askia the Great|Sonni Ali
+Which Ethiopian emperor defeated Italy at Adwa in 1896?|Menelik II|Haile Selassie|Tewodros II|Yohannes IV
+Which shogun founded the Tokugawa shogunate?|Tokugawa Ieyasu|Oda Nobunaga|Toyotomi Hideyoshi|Minamoto no Yoritomo
+Which battle in 1815 took place after the War of 1812's peace treaty was signed?|Battle of New Orleans|Battle of Lake Erie|Battle of Baltimore|Battle of Plattsburgh
+Who was US president for only 31 days?|William Henry Harrison|Zachary Taylor|James Garfield|John Tyler
+Which US president was killed by Leon Czolgosz?|William McKinley|James Garfield|Abraham Lincoln|Warren Harding
+Who shot US president James Garfield?|Charles Guiteau|Leon Czolgosz|John Schrank|Giuseppe Zangara
+Which US president never married?|James Buchanan|Martin Van Buren|Chester Arthur|Franklin Pierce
+Who was the first US vice president to resign?|John C. Calhoun|Spiro Agnew|Aaron Burr|Hannibal Hamlin
+Which 1920s scandal involved oil leases in Wyoming?|Teapot Dome|Whiskey Ring|Crédit Mobilier|XYZ Affair
+Who was the first woman elected to the US Congress?|Jeannette Rankin|Margaret Chase Smith|Hattie Caraway|Shirley Chisholm
+Which revolutionary was murdered in his bath by Charlotte Corday?|Jean-Paul Marat|Georges Danton|Camille Desmoulins|Louis de Saint-Just
+Who unified Germany as its first chancellor in 1871?|Otto von Bismarck|Helmuth von Moltke|Klemens von Metternich|Leo von Caprivi
+Which country lost the War of the Triple Alliance in 1870?|Paraguay|Uruguay|Bolivia|Peru
+Which revolution created the first free Black republic, in 1804?|Haitian Revolution|Cuban Revolution|Jamaican Revolt|Liberian Revolution
+Who was the first woman in space?|Valentina Tereshkova|Sally Ride|Svetlana Savitskaya|Helen Sharman
+Which general led Vietnamese forces at Dien Bien Phu?|Vo Nguyen Giap|Ho Chi Minh|Le Duan|Ngo Dinh Diem
 `},
 {id:'food',name:'Food & drink',color:'#e03131',questions:`
 What is the main ingredient in guacamole?|Avocado|Tomato|Cucumber|Green pepper
@@ -715,6 +961,47 @@ What drink is made from fermented honey?|Mead|Cider|Perry|Ale
 What drink is made from fermented apples?|Cider|Mead|Sake|Port
 What tea is flavored with bergamot?|Earl Grey|Darjeeling|Oolong|Chamomile
 What is the base spirit in a classic daiquiri?|Rum|Vodka|Gin|Brandy
+`,hard:`
+What gives saffron most of its color?|Crocin|Curcumin|Capsaicin|Lycopene
+What compound makes chili peppers hot?|Capsaicin|Piperine|Allicin|Gingerol
+What compound makes black pepper pungent?|Piperine|Capsaicin|Allicin|Eugenol
+Which spice is the lacy covering of the nutmeg seed?|Mace|Allspice|Cardamom|Star anise
+Which spice blend from Egypt mixes nuts, seeds and spices?|Dukkah|Za'atar|Ras el hanout|Berbere
+Which spice mix is a base of Ethiopian cooking?|Berbere|Baharat|Garam masala|Shichimi
+Which tart red spice is usually mixed into za'atar?|Sumac|Paprika|Annatto|Cayenne
+Which French mother sauce is made from milk and white roux?|Béchamel|Velouté|Espagnole|Hollandaise
+Which mother sauce is made from light stock and roux?|Velouté|Béchamel|Tomate|Mornay
+Which sauce is béchamel with cheese added?|Mornay|Soubise|Nantua|Suprême
+Which sauce is like hollandaise but flavored with tarragon and shallot?|Béarnaise|Choron|Mousseline|Ravigote
+Which chef organized the modern kitchen brigade system?|Auguste Escoffier|Marie-Antoine Carême|Paul Bocuse|Fernand Point
+What does julienne mean when cutting vegetables?|Thin matchsticks|Tiny cubes|Rough chunks|Round slices
+What is a chiffonade?|Leaves cut in thin ribbons|Whipped egg whites|A layered cake|A clear soup
+What is a clear soup clarified with egg whites called?|Consommé|Bisque|Velouté|Potage
+What is meat cooked slowly in its own fat called?|Confit|Rillettes|Galantine|Carpaccio
+Osso buco is made with which cut?|Veal shank|Lamb neck|Beef cheek|Pork belly
+What is guanciale made from?|Pork jowl|Pork belly|Pork loin|Beef shin
+Which cheese is traditionally used in cacio e pepe?|Pecorino Romano|Parmesan|Asiago|Provolone
+Which cheese from Cyprus is often grilled or fried?|Halloumi|Kasseri|Myzithra|Kefalotyri
+Which Swiss dish is scraped melted cheese over potatoes?|Raclette|Rösti|Fondue|Aligot
+Which Norwegian brown cheese has a caramel taste?|Brunost|Jarlsberg|Gamalost|Havarti
+Which blue cheese comes from Italy's Lombardy and Piedmont?|Gorgonzola|Stilton|Cabrales|Danablu
+What is the Japanese art of multi-course seasonal dining?|Kaiseki|Omakase|Izakaya|Teppanyaki
+What is mochi made from?|Glutinous rice|Buckwheat|Sweet potato|Tapioca
+Which microbe is used to make miso, soy sauce and sake?|Kōji mold|Baker's yeast|Blue mold|Kefir grains
+What is tempeh made from?|Fermented soybeans|Wheat gluten|Chickpeas|Mung beans
+What is seitan made from?|Wheat gluten|Soybeans|Jackfruit|Mushrooms
+What is gochujang?|Korean chili paste|Japanese fish stock|Chinese plum sauce|Thai curry powder
+Rendang comes from which country?|Indonesia|Thailand|Philippines|India
+Khachapuri is a cheese bread from which country?|Georgia|Armenia|Turkey|Azerbaijan
+Lángos is a fried dough from which country?|Hungary|Poland|Austria|Serbia
+Bobotie is a baked meat dish from which country?|South Africa|Nigeria|Kenya|Morocco
+Smørrebrød is an open sandwich from which country?|Denmark|Finland|Netherlands|Iceland
+What grape is used in Barolo wine?|Nebbiolo|Sangiovese|Barbera|Dolcetto
+What grape is the main one in Chianti?|Sangiovese|Nebbiolo|Montepulciano|Primitivo
+Which grape joins Chardonnay and Pinot Noir as one of the three main Champagne grapes?|Pinot Meunier|Pinot Gris|Gamay|Chenin Blanc
+Which cocktail mixes gin, Campari and sweet vermouth?|Negroni|Manhattan|Boulevardier|Aviation
+Which cocktail mixes whiskey, sweet vermouth and bitters?|Manhattan|Negroni|Sidecar|Sazerac
+At what temperature in Celsius does sugar reach the soft-ball stage?|About 115 degrees|About 75 degrees|About 150 degrees|About 180 degrees
 `},
 {id:'sports',name:'Sports',color:'#0b7285',questions:`
 How many players from one team are on a soccer field?|11|10|9|12
@@ -817,6 +1104,47 @@ What is South Africa's national rugby union team called?|The Springboks|The All 
 In which sport can you be out leg before wicket?|Cricket|Baseball|Softball|Rounders
 What is the highest score with one dart at a standard dartboard?|60|50|100|180
 How many balls, counting the cue ball, are used in a game of eight-ball pool?|16|15|22|10
+`,hard:`
+Who won the first modern Olympic marathon in 1896?|Spyridon Louis|Dorando Pietri|Emil Zátopek|Abebe Bikila
+Which runner won the 1960 Olympic marathon barefoot?|Abebe Bikila|Mamo Wolde|Haile Gebrselassie|Emil Zátopek
+Who won the 5,000 m, 10,000 m and marathon at the 1952 Olympics?|Emil Zátopek|Paavo Nurmi|Lasse Virén|Hannes Kolehmainen
+Who first ran a mile in under four minutes?|Roger Bannister|John Landy|Sebastian Coe|Herb Elliott
+Whose 1968 long jump of 8.90 meters stood as a record for 23 years?|Bob Beamon|Carl Lewis|Ralph Boston|Mike Powell
+Who beat Bob Beamon's long jump world record in 1991?|Mike Powell|Carl Lewis|Larry Myricks|Iván Pedroso
+Which high jumper made the backward "flop" style famous in 1968?|Dick Fosbury|Valeriy Brumel|Javier Sotomayor|Dwight Stones
+Which city hosted the first Winter Olympics in 1924?|Chamonix|St. Moritz|Lake Placid|Oslo
+Which city hosted the 1936 Winter Olympics?|Garmisch-Partenkirchen|St. Moritz|Innsbruck|Cortina d'Ampezzo
+Which city hosted the 1956 Summer Olympics?|Melbourne|Helsinki|London|Rome
+Who scored the most goals at a single men's World Cup, with 13 in 1958?|Just Fontaine|Pelé|Gerd Müller|Sándor Kocsis
+Who scored a hat trick in the 1966 World Cup final?|Geoff Hurst|Bobby Charlton|Roger Hunt|Martin Peters
+Which country won the first European Championship in soccer in 1960?|Soviet Union|Yugoslavia|France|Spain
+Which team won the first five European Cups?|Real Madrid|AC Milan|Benfica|Ajax
+Which goalkeeper is the only one to win the Ballon d'Or?|Lev Yashin|Gianluigi Buffon|Dino Zoff|Oliver Kahn
+Who hit in 56 straight major league games in 1941?|Joe DiMaggio|Ted Williams|Stan Musial|Lou Gehrig
+Who batted .406 in the 1941 major league season?|Ted Williams|Joe DiMaggio|Stan Musial|Hank Greenberg
+Who pitched the only perfect game in World Series history?|Don Larsen|Sandy Koufax|Bob Gibson|Whitey Ford
+Who holds the career strikeout record for MLB pitchers?|Nolan Ryan|Randy Johnson|Roger Clemens|Steve Carlton
+Who has the most career wins by an MLB pitcher?|Cy Young|Walter Johnson|Christy Mathewson|Warren Spahn
+Who hit the 1951 home run called the Shot Heard 'Round the World?|Bobby Thomson|Willie Mays|Monte Irvin|Gil Hodges
+Who scored 100 points in an NBA game in 1962?|Wilt Chamberlain|Elgin Baylor|Bill Russell|Jerry West
+Which player won 11 NBA championships?|Bill Russell|Sam Jones|Kareem Abdul-Jabbar|Robert Horry
+Whose silhouette is widely said to be the NBA logo?|Jerry West|Bob Cousy|Pete Maravich|John Havlicek
+Which team did the 1972 Dolphins beat in the Super Bowl to finish undefeated?|Washington|Minnesota Vikings|Dallas Cowboys|Pittsburgh Steelers
+Which NFL team lost four straight Super Bowls in the 1990s?|Buffalo Bills|Denver Broncos|Minnesota Vikings|New England Patriots
+Who holds the NFL record for career rushing yards?|Emmitt Smith|Walter Payton|Barry Sanders|Frank Gore
+Which horse won the 1973 Triple Crown with a 31-length Belmont win?|Secretariat|Seattle Slew|Affirmed|Citation
+Which horse was the first to win the US Triple Crown?|Sir Barton|Gallant Fox|Man o' War|War Admiral
+Who won the tennis Grand Slam in both 1962 and 1969?|Rod Laver|Roy Emerson|Ken Rosewall|Don Budge
+Who was the first player to win the calendar-year tennis Grand Slam, in 1938?|Don Budge|Fred Perry|Bill Tilden|Jack Kramer
+Who won a Golden Slam in tennis in 1988?|Steffi Graf|Martina Navratilova|Chris Evert|Monica Seles
+Who has won the most men's major golf championships?|Jack Nicklaus|Tiger Woods|Walter Hagen|Ben Hogan
+Who won golf's original Grand Slam in 1930?|Bobby Jones|Walter Hagen|Gene Sarazen|Francis Ouimet
+Which boxer retired undefeated as heavyweight champion at 49 and 0?|Rocky Marciano|Joe Louis|Jack Dempsey|Gene Tunney
+In which country was the Rumble in the Jungle held?|Zaire|Nigeria|Kenya|Uganda
+Which cricketer had a Test batting average of 99.94?|Don Bradman|Sachin Tendulkar|Garfield Sobers|Brian Lara
+Which trophy do England and Australia contest in Test cricket?|The Ashes|The Bledisloe Cup|The Calcutta Cup|The Webb Ellis Cup
+What is the men's Rugby World Cup trophy called?|Webb Ellis Cup|Calcutta Cup|Bledisloe Cup|Heineken Cup
+Which cyclist nicknamed the Cannibal won five Tours de France?|Eddy Merckx|Bernard Hinault|Jacques Anquetil|Miguel Induráin
 `},
 {id:'animals',name:'Animals',color:'#5c7f16',questions:`
 What is the largest animal ever known to have lived?|Blue whale|African elephant|Megalodon|Colossal squid
@@ -919,6 +1247,47 @@ What is a honeybee's home built by people called?|A hive|A den|A lodge|A warren
 What is a beaver's home called?|A lodge|A sett|A den|A holt
 What is a network of rabbit burrows called?|A warren|A lodge|A roost|A drey
 Which insect glows at night by making its own light?|Firefly|Moth|Cricket|Ladybug
+`,hard:`
+What is a group of ravens traditionally called?|An unkindness|A charm|A siege|A covey
+What is a group of goldfinches called?|A charm|A murmuration|A gaggle|A covey
+What is a group of starlings in flight called?|A murmuration|A charm|A skein|A parliament
+What is a group of ferrets called?|A business|A clowder|A skulk|A prickle
+What is a group of foxes called?|A skulk|A sleuth|A clowder|A charm
+What is a baby platypus or echidna called?|Puggle|Joey|Kit|Pup
+What is a baby hare called?|Leveret|Kit|Fawn|Whelp
+What is a baby eel at the see-through stage called?|Glass eel|Fry eel|Silver eel|Parr
+What is a fox's den called?|An earth|A holt|A form|A drey
+What is an otter's den called?|A holt|A sett|An earth|A form
+What is a badger's den called?|A sett|A holt|A lodge|A warren
+What is a squirrel's nest called?|A drey|A form|A holt|A roost
+What is the closest living relative of the okapi?|Giraffe|Zebra|Antelope|Horse
+Which animals are the closest living relatives of whales?|Hippos|Elephants|Seals|Pigs
+Which small mammal is a close living relative of the elephant?|Hyrax|Tapir|Capybara|Pika
+What color is a horseshoe crab's blood when exposed to air?|Blue|Green|Purple|Yellow
+What metal is in the oxygen carrier of octopus blood?|Copper|Iron|Zinc|Cobalt
+Which mammal has the longest known pregnancy?|African elephant|Blue whale|Giraffe|Sperm whale
+Which shark is known to live for centuries?|Greenland shark|Whale shark|Tiger shark|Nurse shark
+Which jellyfish is nicknamed the immortal jellyfish?|Turritopsis dohrnii|Aurelia aurita|Chironex fleckeri|Cyanea capillata
+What microscopic animals are known as water bears?|Tardigrades|Rotifers|Nematodes|Copepods
+Which bird makes the longest yearly migration?|Arctic tern|Wandering albatross|Barn swallow|Snow goose
+Which living bird has the largest wingspan?|Wandering albatross|Andean condor|Marabou stork|Great white pelican
+Which is the only parrot that cannot fly?|Kākāpō|Kea|Galah|Macaw
+Which crested bird has the scientific name Upupa epops?|Hoopoe|Cockatiel|Kingfisher|Waxwing
+Which penguin lives nearest the equator?|Galápagos penguin|African penguin|Humboldt penguin|Little penguin
+Which lizard can squirt blood from its eyes?|Horned lizard|Thorny devil|Frilled lizard|Basilisk
+Which reptile of New Zealand is not a lizard despite its looks?|Tuatara|Skink|Gecko|Iguana
+What is the longest venomous snake?|King cobra|Black mamba|Inland taipan|Bushmaster
+Which snake is the heaviest?|Green anaconda|Reticulated python|Burmese python|King cobra
+Which crustacean smashes prey with club-like front limbs?|Mantis shrimp|Pistol shrimp|Coconut crab|Horseshoe crab
+What is the largest living land arthropod?|Coconut crab|Goliath beetle|Emperor scorpion|Giant centipede
+Which deer species has no antlers, only tusks?|Water deer|Roe deer|Muntjac|Pudu
+In which deer species do females also grow antlers?|Reindeer|Moose|Red deer|Fallow deer
+What is the only big cat that cannot roar?|Snow leopard|Jaguar|Leopard|Tiger
+Which wild cat has the scientific name Acinonyx jubatus?|Cheetah|Caracal|Serval|Ocelot
+What is the scientific name of the gray wolf?|Canis lupus|Canis latrans|Vulpes vulpes|Lycaon pictus
+How many stomach chambers does a cow have?|4|2|3|1
+What is the study of birds called?|Ornithology|Herpetology|Ichthyology|Entomology
+What is the study of reptiles and amphibians called?|Herpetology|Ichthyology|Ornithology|Malacology
 `},
 {id:'books',name:'Books & words',color:'#364fc7',questions:`
 Who wrote Pride and Prejudice?|Jane Austen|Charlotte Brontë|George Eliot|Mary Shelley
@@ -1021,5 +1390,46 @@ In which Shakespeare play is Shylock a moneylender?|The Merchant of Venice|Othel
 In which Shakespeare play does a king divide his realm among his daughters?|King Lear|Macbeth|Henry V|Richard III
 In which Shakespeare play is a weaver given a donkey's head?|A Midsummer Night's Dream|The Tempest|As You Like It|Twelfth Night
 What is a book of maps called?|Atlas|Thesaurus|Almanac|Glossary
+`,hard:`
+Who wrote Middlemarch?|George Eliot|Elizabeth Gaskell|Anthony Trollope|Thomas Hardy
+What was George Eliot's real name?|Mary Ann Evans|Aurore Dupin|Elizabeth Stevenson|Emily Ellis
+Who wrote Tristram Shandy?|Laurence Sterne|Henry Fielding|Tobias Smollett|Samuel Richardson
+Who wrote Vanity Fair?|William Thackeray|Charles Dickens|Anthony Trollope|Wilkie Collins
+Who wrote The Master and Margarita?|Mikhail Bulgakov|Boris Pasternak|Vladimir Nabokov|Isaac Babel
+Who wrote Dead Souls?|Nikolai Gogol|Ivan Goncharov|Ivan Turgenev|Mikhail Lermontov
+Who wrote Fathers and Sons?|Ivan Turgenev|Leo Tolstoy|Anton Chekhov|Nikolai Gogol
+Who wrote The Tin Drum?|Günter Grass|Heinrich Böll|Thomas Mann|Bertolt Brecht
+Who wrote The Magic Mountain?|Thomas Mann|Hermann Hesse|Robert Musil|Stefan Zweig
+Who wrote The Name of the Rose?|Umberto Eco|Italo Calvino|Primo Levi|Alberto Moravia
+Who wrote Invisible Cities?|Italo Calvino|Umberto Eco|Jorge Luis Borges|Dino Buzzati
+Who wrote The Leopard, about a Sicilian prince?|Giuseppe Tomasi di Lampedusa|Luigi Pirandello|Leonardo Sciascia|Giovanni Verga
+Who wrote Snow Country?|Yasunari Kawabata|Yukio Mishima|Kenzaburō Ōe|Natsume Sōseki
+Who wrote The Tale of Genji?|Murasaki Shikibu|Sei Shōnagon|Matsuo Bashō|Izumi Shikibu
+Who wrote Season of Migration to the North?|Tayeb Salih|Naguib Mahfouz|Tahar Ben Jelloun|Ghassan Kanafani
+Who wrote the Cairo Trilogy?|Naguib Mahfouz|Taha Hussein|Alaa Al Aswany|Tayeb Salih
+Who wrote Pedro Páramo?|Juan Rulfo|Carlos Fuentes|Octavio Paz|Julio Cortázar
+Who wrote Hopscotch, a novel whose chapters can be read out of order?|Julio Cortázar|Jorge Luis Borges|Roberto Bolaño|Carlos Fuentes
+Who wrote Wide Sargasso Sea, a prequel to Jane Eyre?|Jean Rhys|Daphne du Maurier|Doris Lessing|Muriel Spark
+Who wrote Rebecca?|Daphne du Maurier|Agatha Christie|Elizabeth Bowen|Barbara Pym
+Who wrote The Prime of Miss Jean Brodie?|Muriel Spark|Iris Murdoch|Penelope Fitzgerald|Elizabeth Taylor
+Who wrote The Remains of the Day?|Kazuo Ishiguro|Ian McEwan|Julian Barnes|Graham Swift
+Who wrote Midnight's Children?|Salman Rushdie|Vikram Seth|Arundhati Roy|V. S. Naipaul
+Who wrote Gravity's Rainbow?|Thomas Pynchon|Don DeLillo|William Gaddis|John Barth
+Who wrote White Noise?|Don DeLillo|Thomas Pynchon|Paul Auster|Raymond Carver
+Who wrote Blood Meridian?|Cormac McCarthy|Larry McMurtry|Wallace Stegner|Denis Johnson
+Who wrote The Sound and the Fury?|William Faulkner|Thomas Wolfe|Robert Penn Warren|Erskine Caldwell
+What is the fictional county in many Faulkner novels?|Yoknapatawpha|Maycomb|Castle Rock|Winesburg
+Who wrote The House of Mirth?|Edith Wharton|Henry James|Kate Chopin|Willa Cather
+Who was the first woman to win the Pulitzer Prize for the Novel?|Edith Wharton|Willa Cather|Pearl S. Buck|Edna Ferber
+Who was the first American to win the Nobel Prize in Literature?|Sinclair Lewis|Eugene O'Neill|William Faulkner|Ernest Hemingway
+Which writer declined the 1964 Nobel Prize in Literature?|Jean-Paul Sartre|Samuel Beckett|Albert Camus|André Gide
+On what date is James Joyce's Ulysses set?|June 16, 1904|May 1, 1910|March 17, 1900|July 4, 1899
+Who is the main character of Ulysses?|Leopold Bloom|Gabriel Conroy|Finn McCool|Paul Morel
+Which poet wrote The Waste Land?|T. S. Eliot|Ezra Pound|W. H. Auden|Wallace Stevens
+Which poet guides Dante through Hell?|Virgil|Homer|Ovid|Horace
+What is the meter of most Shakespeare verse?|Iambic pentameter|Trochaic tetrameter|Dactylic hexameter|Anapestic trimeter
+What is a 19-line poem with two repeating rhymes and refrains called?|Villanelle|Sestina|Rondeau|Pantoum
+What is a novel told through letters called?|Epistolary|Picaresque|Bildungsroman|Roman à clef
+Which literary term means a coming-of-age novel?|Bildungsroman|Roman à clef|Novella|Pastiche
 `}];
-for(const c of TRIVIA)c.questions=c.questions.trim().split('\n').map(l=>{const[q,...a]=l.split('|').map(s=>s.trim());return{q,a}});
+for(const c of TRIVIA)for(const k of['questions','hard'])c[k]=c[k].trim().split('\n').map(l=>{const[q,...a]=l.split('|').map(s=>s.trim());return{q,a}});

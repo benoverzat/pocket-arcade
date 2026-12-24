@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trivia Night</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#1b1450;--c:#4b3bb0;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:500 17px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid #ffc928;outline-offset:3px}
+main{max-width:720px;min-height:100%;margin:0 auto;padding:16px;display:flex;flex-direction:column}
+h1{font-size:clamp(36px,9vw,54px);line-height:1.05;font-weight:900;margin:0}
+p{margin:0}
+#mute{position:fixed;top:10px;right:10px;width:44px;height:44px;border-radius:22px;background:#ffffff26;display:grid;place-items:center;z-index:2}
+#mute svg{width:22px;height:22px}
+#menu{gap:14px}
+#menu header{padding-right:52px}
+#menu header p{margin-top:6px}
+#cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:8px}
+#cats button{background:var(--c);border-radius:14px;padding:10px 14px;min-height:62px;text-align:left;display:flex;flex-direction:column;justify-content:center;transition:transform .15s}
+#cats button:hover{transform:translateY(-2px)}
+#cats b{font-weight:700;font-size:18px;line-height:1.2}
+#cats span{font-size:14px}
+#cats .any{grid-column:1/-1;background:#ffc928;color:#2a1a00;min-height:72px;text-align:center;align-items:center}
+#cats .any b{font-size:23px;font-weight:900}
+#quiz{padding-top:10px}
+.bar{display:flex;align-items:center;gap:14px;min-height:44px;padding-right:52px}
+#score{font-size:34px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#lives{display:flex;gap:4px}
+#lives svg{width:24px;height:24px;fill:#ffffff33}#lives svg.on{fill:#ff5a5f}
+#streak{font-weight:700;color:#ffc928}
+#time{height:10px;border-radius:5px;background:#ffffff26;overflow:hidden;margin:10px 0 16px}
+#time i{display:block;height:100%;border-radius:5px;background:#ffc928;transform-origin:left}
+#time.low i{background:#ff5a5f}
+#card{background:var(--c);border-radius:20px;padding:18px 20px 22px;flex:0 1 auto;min-height:150px;display:flex;flex-direction:column;gap:8px}
+#topic{font-weight:700;font-size:15px}
+#q{font-size:clamp(21px,5.4vw,29px);line-height:1.25;font-weight:700;margin:auto 0;text-wrap:balance}
+#answers{display:grid;gap:10px;margin-top:14px}
+#answers button{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;color:#1b1450;border-radius:14px;padding:10px 14px;min-height:56px;font-weight:700;font-size:18px;line-height:1.25}
+#answers i{flex:none;font-style:normal;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;background:#e4e0fa;font-size:16px}
+@media(hover:hover){#answers button:enabled:hover{background:#ece9ff}}
+#answers button:disabled{cursor:default;color:#1b1450}
+#answers .dim{opacity:.45}
+#answers .right{background:#2f9e44;color:#fff!important}#answers .right i{background:#fff;color:#1c7a31}
+#answers .wrong{background:#d6303a;color:#fff!important}#answers .wrong i{background:#fff;color:#b01e28}
+#foot{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding-top:12px}
+#msg{font-weight:700}
+.go{background:#ffc928;color:#2a1a00;border-radius:28px;min-height:52px;padding:10px 30px;font-weight:700;font-size:19px;flex:none}
+.ghost{background:none;border:2px solid #fff;border-radius:28px;min-height:52px;padding:8px 26px;font-weight:700}
+#done{justify-content:center;align-items:center;text-align:center;gap:10px}
+#final{font-size:88px;font-weight:900;line-height:1;color:#ffc928}
+#done div:last-child{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}
+@media(min-width:640px){#cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#answers{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){#cats button{transition:none}}
+</style>
+</head>
+<body>
+<button id="mute"></button>
+<main id="menu">
+  <header><h1>Trivia Night</h1><p>Answer fast for more points. You have 3 lives, and 5 right in a row wins one back.</p></header>
+  <div id="cats"></div>
+</main>
+<main id="quiz" hidden>
+  <div class="bar"><div id="score">0</div><div id="lives" role="img"></div><div id="streak"></div></div>
+  <div id="time"><i></i></div>
+  <section id="card"><div id="topic"></div><h2 id="q"></h2></section>
+  <div id="answers"></div>
+  <div id="foot"><p id="msg" role="status"></p><button id="next" class="go" hidden>Next</button></div>
+</main>
+<main id="done" hidden>
+  <p id="why"></p><div id="final">0</div><p id="fb"></p><p id="tally"></p>
+  <div><button id="again" class="go">Play again</button><button id="pick" class="ghost">Pick a category</button></div>
+</main>
+<script src="haptics.js"></script>
+<script src="trivia-questions.js"></script>
+<script src="trivia-night.js"></script>
+</body>
+</html>

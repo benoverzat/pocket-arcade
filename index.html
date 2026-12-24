@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pocket arcade</title>
-<meta name="claude:search" content="An arcade of fourteen small games on one page: a number-growing runner, a chicken restaurant to manage, a fizzy climbing game, a car racer, slime soccer, basketball, skee ball, fruit merging, a block stacker, a three-lane train runner, spinning-target archery, a Christmas tap-to-fly Santa sleigh game, a planet-to-planet jumper and an ice-block brick breaker. Pick an illustrated poster to play with a tap, mouse or keyboard; best scores show on each poster. A mini-games hub with bright full-bleed poster art.">
+<meta name="claude:search" content="An arcade of fifteen small games on one page: a trivia quiz with ten categories, a number-growing runner, a chicken restaurant to manage, a fizzy climbing game, a car racer, slime soccer, basketball, skee ball, fruit merging, a block stacker, a three-lane train runner, spinning-target archery, a Christmas tap-to-fly Santa sleigh game, a planet-to-planet jumper and an ice-block brick breaker. Pick an illustrated poster to play with a tap, mouse or keyboard; best scores show on each poster. A mini-games hub with bright full-bleed poster art.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2b1330);--ink:light-dark(#2b1330,#ffe9a8)}
@@ -20,7 +20,7 @@ header p{margin:0}
 #vibe{margin-left:auto;font:700 15px Rubik,system-ui,sans-serif;min-height:44px;padding:0 18px;border:2px solid;border-radius:22px;background:none;color:inherit;cursor:pointer}
 #vibe:focus-visible{outline:3px solid;outline-offset:2px}
 #games a{display:flex;flex-direction:column;color:#fff;text-decoration:none;overflow:hidden;background:var(--c)}
-#games a:nth-child(1),#games a:nth-child(6){grid-column:span 2} /* fourteen posters fill every row */
+#games a:nth-child(1){grid-column:span 2} /* fifteen posters fill every row: 4 or 2 columns with one wide, 3 columns with none */
 #games .pic{flex:1;position:relative;overflow:hidden;min-height:0}
 #games svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .35s}
 #games a:hover svg{transform:scale(1.06)}
@@ -39,7 +39,7 @@ header p{margin:0}
 #play iframe{flex:1;width:100%;border:0;display:block}
 [hidden]{display:none!important}
 @media(max-width:1700px){.cap{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:621px) and (max-width:1080px){#games a:nth-child(6){grid-column:auto}}
+@media(min-width:621px) and (max-width:1080px){#games a:nth-child(1){grid-column:auto}}
 @media(max-width:1080px){#games{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(290px,1fr)}}
 @media(max-width:620px){#games{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(218px,1fr)}.cap{padding:10px 12px 12px;grid-template-columns:minmax(0,1fr)}.cap span{font-size:14px;line-height:1.3}.cap i{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#games svg{transition:none}}
@@ -185,6 +185,12 @@ function hen(){
   for(let i=0;i<6;i++)s+=`<rect x="${238+i*10}" y="${116+Math.abs(i-2.5)*6}" width="8" height="60" rx="2" fill="${i%2?'#ffce54':'#f4b430'}"/>`;
   return s+'<path d="M232 152Q267 166 302 152L294 210H240z" fill="#2f9aa5"/><path d="M322 120L330 96" stroke="#e8604c" stroke-width="6" stroke-linecap="round"/><rect x="306" y="120" width="50" height="9" rx="4" fill="#fff"/><path d="M309 129H353L347 208H315z" fill="#ff9d3c"/><circle cx="331" cy="166" r="11" fill="#ffd9a8"/>';
 }
+function trivia(){
+  let s=grad('gt','#3b2a8c','#1b1450');for(let i=0;i<14;i++)s+=pg([[200,170],[200+C(i*.449)*420,170+N(i*.449)*420],[200+C(i*.449+.22)*420,170+N(i*.449+.22)*420]],'#fff" opacity=".06');
+  const card=(x,y,a,f,t,z)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-52" y="-68" width="104" height="142" rx="14" fill="#120c38" opacity=".4"/><rect x="-52" y="-74" width="104" height="142" rx="14" fill="#fff"/><rect x="-43" y="-65" width="86" height="124" rx="8" fill="${f}"/><text y="${z*.34-3}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="${z}" fill="#fff">${t}</text></g>`;
+  s+=card(96,148,-16,'#c2255c','A',78)+card(304,148,16,'#0b7285','B',78)+card(200,132,0,'#e8590c','?',112);
+  return s+'<ellipse cx="200" cy="284" rx="92" ry="16" fill="#0d0830"/><path d="M118 262H282V280Q200 300 118 280z" fill="#4b3bb0"/><ellipse cx="200" cy="262" rx="82" ry="15" fill="#6a58d6"/><path d="M146 258Q146 218 200 218T254 258Q200 274 146 258z" fill="#ffc928"/><path d="M164 242Q172 226 196 225" stroke="#fff3b8" stroke-width="6" stroke-linecap="round" fill="none"/>';
+}
 function numbers(){
   let s='<defs><linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1fa3c4"/><stop offset=".6" stop-color="#a6ecdf"/><stop offset="1" stop-color="#e9fbe9"/></linearGradient></defs><rect width="640" height="320" fill="url(#gn)"/>';
   for(const[x,y,k]of[[90,150,1],[560,130,1.1],[30,250,1.5],[610,262,1.5]])s+=ci(x-28*k,y,18*k,'#fff')+ci(x,y-10*k,26*k,'#fff')+ci(x+30*k,y,20*k,'#fff');
@@ -200,6 +206,7 @@ function numbers(){
 const GAMES=[
   ['number-run','Number run','Grab smaller numbers, dodge bigger ones','numberrun','#3b2596',numbers,'0 0 640 320'],
   ['chicken-siblings','The Chicken Siblings','Fry, serve and grow a busy chicken place','henhouserush','#8e2f22',hen],
+  ['trivia-night','Trivia Night','Ten topics, Broadway included, or mix them all','trivia','#2b1f73',trivia],
   ['flap-happy','Sleigh happy','Fly Santa\'s sleigh past the candy canes','flaphappy','#14603a',flap],
   ['libbys-big-fizz',"Libby's Big Fizz",'Bounce up the fridge and grab Diet Cokes','libbysbigfizz','#a8142a',libby],
   ['slime-soccer','Slime soccer','Move and jump to head the ball in','slimesoccer','#14603a',soccer],

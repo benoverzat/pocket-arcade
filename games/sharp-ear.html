@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharp Ear</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#0f2f3d;--panel:#1b4a5c;--lit:#ffb347;--ink:#0f2f3d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:500 17px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lit);outline-offset:3px}
+main{max-width:640px;min-height:100%;margin:0 auto;padding:16px;display:flex;flex-direction:column}
+h1{font-size:clamp(36px,9vw,54px);line-height:1.05;font-weight:900;margin:0}
+p{margin:0}
+#mute{position:fixed;top:10px;right:10px;width:44px;height:44px;border-radius:22px;background:#ffffff26;display:grid;place-items:center;z-index:2}
+#mute svg{width:22px;height:22px}
+#silent{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px 16px;background:var(--lit);color:var(--ink);font-weight:700}
+#silent button{background:var(--ink);color:#fff;border-radius:22px;min-height:44px;padding:0 18px}
+body:has(#silent:not([hidden])) main{padding-bottom:84px}
+#menu{gap:16px}
+#menu header{padding-right:52px}
+#menu header p{margin-top:6px}
+#modes{display:grid;gap:12px}
+#modes button{background:var(--panel);border-radius:16px;padding:14px 16px;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+@media(hover:hover){#modes button:hover{background:#255d72}}
+#modes b{font-size:21px;font-weight:900}
+#modes i{font-style:normal;font-weight:700;color:var(--lit)}
+#modes span{grid-column:1/-1}
+.bar{display:flex;align-items:center;gap:14px;min-height:44px;padding-right:52px;margin-top:-6px}
+#score{font-size:34px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#lives{display:flex;gap:4px}
+#lives svg{width:24px;height:24px;fill:#ffffff33}#lives svg.on{fill:#ff6b6b}
+#leave{margin-left:auto;background:none;font-weight:700;min-height:44px;padding:0 10px}
+#card{background:var(--panel);border-radius:20px;padding:16px 18px 18px;margin-top:10px;text-align:center}
+#count{font-weight:700;color:var(--lit)}
+#q{font-size:clamp(21px,5.4vw,27px);line-height:1.25;font-weight:700;margin:2px 0 0;text-wrap:balance}
+#dots{height:112px;display:flex;align-items:center;justify-content:center;gap:34px}
+#dots span{width:46px;height:46px;border-radius:23px;display:grid;place-items:center;border:3px solid #ffffff8c;font-weight:900;transition:transform .35s,background .12s,color .12s}
+#dots span.on{background:var(--lit);border-color:var(--lit);color:var(--ink)}
+#hear{background:#fff;color:var(--ink);border-radius:26px;min-height:50px;padding:0 26px;font-weight:700}
+#area{margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{background:#fff;color:var(--ink);border-radius:14px;min-height:60px;padding:8px 12px;font-weight:700;font-size:18px;line-height:1.2}
+.pick svg{display:block;width:34px;height:34px;margin:0 auto 2px}
+.two.big .pick{min-height:104px}
+button:disabled{cursor:default}
+.dim{opacity:.45}
+.right{background:#2b8a3e!important;color:#fff!important}
+.wrong{background:#d6303a!important;color:#fff!important}
+#keys{position:relative;display:grid;grid-template-columns:repeat(8,1fr);height:clamp(150px,30vh,210px);max-width:520px;margin:0 auto}
+#keys button{display:flex;align-items:flex-end;justify-content:center;padding:0 0 10px;font-weight:700}
+#keys .w{background:#fff;color:var(--ink);border:1px solid var(--ink);border-radius:0 0 9px 9px}
+#keys .b{position:absolute;top:0;width:8.2%;height:60%;margin-left:-4.1%;background:#14191d;border-radius:0 0 7px 7px;z-index:1}
+#keys .w.off{background:#8fa6b0}#keys .b.off{background:#4b5f69}
+#keys .home{background:var(--lit)}
+#slide{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center}
+#slide button{height:52px;border-radius:26px;background:var(--panel);font-size:26px;font-weight:700;line-height:1}
+#slide input{width:100%;height:52px;margin:0;appearance:none;-webkit-appearance:none;background:none;touch-action:none;cursor:pointer}
+#slide input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:#ffffff40}
+#slide input::-moz-range-track{height:12px;border-radius:6px;background:#ffffff40}
+#slide input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-16px;border-radius:22px;background:var(--lit);border:4px solid #fff}
+#slide input::-moz-range-thumb{width:36px;height:36px;border-radius:22px;background:var(--lit);border:4px solid #fff}
+.ends{display:flex;justify-content:space-between;padding:0 64px;font-weight:700}
+.go{background:var(--lit);color:var(--ink);border-radius:28px;min-height:52px;padding:10px 30px;font-weight:700;font-size:19px;flex:none}
+#lock{display:block;margin:14px auto 0}
+.ghost{background:none;border:2px solid #fff;border-radius:28px;min-height:52px;padding:8px 26px;font-weight:700}
+#foot{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:84px;padding-top:10px}
+#msg{font-weight:700}
+#done{justify-content:center;align-items:center;text-align:center;gap:10px}
+#final{font-size:88px;font-weight:900;line-height:1;color:var(--lit)}
+#done div:last-child{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}
+@media(max-height:600px){#dots{height:76px}}
+@media(prefers-reduced-motion:reduce){#dots span{transition:none}}
+</style>
+</head>
+<body>
+<button id="mute"></button>
+<main id="menu">
+  <header><h1>Sharp Ear</h1><p>Train your sense of pitch. It gets harder as you go, and you have 3 lives. Headphones help.</p></header>
+  <div id="modes"></div>
+</main>
+<main id="play" hidden>
+  <div class="bar"><div id="score">0</div><div id="lives" role="img"></div><button id="leave">All modes</button></div>
+  <section id="card"><p id="count"></p><h2 id="q"></h2><div id="dots" aria-hidden="true"></div><button id="hear">Hear it again</button></section>
+  <div id="area"></div>
+  <div id="foot"><p id="msg" role="status"></p><button id="next" class="go" hidden>Next</button></div>
+</main>
+<main id="done" hidden>
+  <p id="why"></p><div id="final">0</div><p id="fb"></p><p id="tally"></p>
+  <div><button id="again" class="go">Play again</button><button id="pick" class="ghost">All modes</button></div>
+</main>
+<div id="silent" hidden>Sound is off <button>Turn it on</button></div>
+<script src="haptics.js"></script>
+<script src="sharp-ear.js"></script>
+</body>
+</html>

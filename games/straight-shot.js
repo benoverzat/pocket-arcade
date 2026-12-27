@@ -1,0 +1,85 @@
+// A bow swings at the bottom, a line of balloons rises straight above it. The arrow flies exactly where it points,
+// so the nearer to upright, the further up the line it keeps popping. The world is 100 units tall.
+const ARROWS=8,COUNT=12,SWING=48*Math.PI/180; // arrows per game, balloons per line, how far the bow leans each way
+const START=75,FASTER=1.045,FASTEST=190;      // swing speed through the middle in degrees a second, growth per shot, limit
+const BOWY=93,LOW=79,FLY=190,SCALE=[0,2,4,5,7,9,11,12,14,16,17,19];
+let S=1,VW=100,high=18.5,gap=5.5,R=2.3,phase=0,aim=0,shots,left,line,hue=0,shot,wait,grow,bits=[],perfects,bestShot,flash=0;
+const speed=()=>Math.min(START*FASTER**shots,FASTEST)*Math.PI/180/SWING;
+const far=i=>BOWY-LOW+i*gap; // distance from the bow to a balloon
+
+const game=kit({key:'straightshot',title:'Straight shot',
+  lines:['The bow swings from side to side. Tap to fire the way it points.','The closer to straight up, the more balloons you pop. Pop a whole line and you get the arrow back.','Tap, click or press Space'],
+  resize(G){S=G.H/100;VW=G.W/S;high=Math.max(18.5,(42+clamp(G.W*.1,48,76))/S+3.5);gap=(LOW-high)/(COUNT-1);R=Math.min(2.3,gap*.42)},
+  reset(){shots=0;left=ARROWS;perfects=0;bestShot=0;shot=null;wait=0;bits=[];phase=-Math.PI/2;fresh()},
+  press(G){
+    if(shot||wait>0||left<1)return;
+    shot={a:aim,s:11,n:0};left--;shots++;buzz('tick');G.tone(300,.16,'triangle',.12,120);
+  },
+  update(G,dt){
+    flash=Math.max(0,flash-dt*2);grow=Math.min(1,grow+dt*3.2);
+    for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=90*dt;b.t-=dt}bits=bits.filter(b=>b.t>0);
+    if(!shot&&!(wait>0)&&G.mode!=='over'){phase+=speed()*dt;aim=Math.sin(phase)*SWING}
+    if(G.mode!=='play')return;
+    if(shot&&!shot.done){
+      shot.s+=FLY*dt;
+      const off=Math.abs(Math.sin(shot.a)),along=Math.cos(shot.a);
+      line.forEach((b,i)=>{if(b.on&&far(i)*off<R+.4&&shot.s>=far(i)*along-R)pop(G,b,i)});
+      if(shot.s>118||Math.abs(Math.sin(shot.a)*shot.s)>VW/2+12){shot.done=true;landed(G)}
+    }else if(wait>0&&(wait-=dt)<=0){
+      shot=null;
+      if(left)fresh();else G.end('Out of arrows! Best shot: '+bestShot+(bestShot===1?' balloon':' balloons'),'good');
+    }
+  },
+  draw(G,c){
+    const{W,H}=G,g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#41216b');g.addColorStop(.55,'#b0487f');g.addColorStop(1,'#ffb072');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.save();c.scale(S,S);
+    c.fillStyle='rgba(255,226,205,.16)';for(let i=0;i<Math.ceil(VW/34)+1;i++){const x=i*34+(i%2?4:-6),y=24+(i*29)%46;c.beginPath();c.arc(x,y,4,0,TAU);c.arc(x+6,y-2.4,5.6,0,TAU);c.arc(x+12,y,4,0,TAU);c.rect(x,y,12,4);c.fill()}
+    c.fillStyle='#7d3269';c.beginPath();c.moveTo(0,100);for(let x=0;x<=VW+3;x+=3)c.lineTo(x,92-Math.abs(Math.sin(x*.045+1))*7);c.lineTo(VW+3,100);c.fill();
+    c.fillStyle='#4b1f55';c.fillRect(0,95,VW,5);
+    const mx=VW/2;
+    c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=.22;c.beginPath();const lit=line.map((b,i)=>b.on?i:-1).filter(i=>i>=0);
+    if(lit.length){c.moveTo(mx,BOWY-far(lit[lit.length-1]));c.lineTo(mx,BOWY-far(lit[0])+R*1.9)}c.stroke();
+    line.forEach((b,i)=>{if(b.on)balloon(c,mx,BOWY-far(i),R*clamp(grow*2.2-i*.1,0,1),b.c)});
+    for(const b of bits){c.globalAlpha=Math.min(1,b.t*3);c.fillStyle=b.c;c.save();c.translate(b.x,b.y);c.rotate(b.t*9);c.fillRect(-.7,-.35,1.4,.7);c.restore()}c.globalAlpha=1;
+    bow(c,mx,BOWY,shot?shot.a:aim,!shot&&(left>0||G.mode==='start'));
+    if(shot&&!shot.done)arrow(c,mx+Math.sin(shot.a)*shot.s,BOWY-Math.cos(shot.a)*shot.s,shot.a,1);
+    if(G.mode!=='start')for(let i=0;i<left;i++)arrow(c,3+i*2.3,90,0,.62);
+    c.restore();
+    if(flash>0&&!G.reduced){c.fillStyle=`rgba(255,226,122,${flash*.45})`;c.fillRect(0,0,W,H)}
+  }
+});
+function fresh(){grow=0;hue=(hue+47)%360;line=Array.from({length:COUNT},(_,i)=>({on:true,c:(hue+i*28)%360}))}
+function pop(G,b,i){
+  b.on=false;shot.n++;G.add(1);buzz('tap');G.tone(330*2**(SCALE[shot.n-1]/12),.13,'triangle',.13);
+  for(let k=0;k<(G.reduced?4:9);k++){const a=rand(0,TAU),v=rand(8,30);bits.push({x:VW/2,y:BOWY-far(i),vx:Math.cos(a)*v,vy:Math.sin(a)*v-10,t:rand(.35,.7),c:`hsl(${b.c} 90% 62%)`})}
+}
+function landed(G){
+  const n=shot.n;bestShot=Math.max(bestShot,n);wait=n?.55:.4;
+  if(n===COUNT){left++;perfects++;flash=1;wait=.8;buzz('streak',perfects*2);G.note(perfects>1?perfects+' whole lines in a row!':'Whole line! Arrow back');[784,988,1175].forEach((f,i)=>setTimeout(()=>G.tone(f,.2,'triangle',.12),i*90))}
+  else{perfects=0;G.note(n?n+' popped':'Missed!');if(!n){buzz('crash');G.tone(160,.25,'sawtooth',.07,90)}}
+}
+function balloon(c,x,y,r,h){
+  if(r<=0)return;
+  c.fillStyle=`hsl(${h} 75% 42%)`;c.beginPath();c.moveTo(x,y+r*1.05);c.lineTo(x-r*.3,y+r*1.5);c.lineTo(x+r*.3,y+r*1.5);c.fill();
+  c.fillStyle=`hsl(${h} 88% 60%)`;c.beginPath();c.ellipse(x,y,r,r*1.14,0,0,TAU);c.fill();
+  c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(x-r*.36,y-r*.42,r*.2,r*.34,.5,0,TAU);c.fill();
+}
+function arrow(c,x,y,a,k){ // x,y is the tip
+  c.save();c.translate(x,y);c.rotate(a);c.scale(k,k);
+  c.strokeStyle='#ffe9c9';c.lineWidth=.7;c.beginPath();c.moveTo(0,1);c.lineTo(0,10.5);c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.moveTo(0,-.6);c.lineTo(1.25,2.4);c.lineTo(0,1.7);c.lineTo(-1.25,2.4);c.fill();
+  c.fillStyle='#ffd23f';for(const d of[-1,1]){c.beginPath();c.moveTo(0,8);c.lineTo(d*1.2,9.2);c.lineTo(d*1.2,11.6);c.lineTo(0,10.4);c.fill()}
+  c.restore();
+}
+function bow(c,x,y,a,loaded){
+  c.save();c.translate(x,y);
+  c.fillStyle='#2f1238';c.beginPath();c.moveTo(-4,7);c.lineTo(-1.2,0);c.lineTo(1.2,0);c.lineTo(4,7);c.fill();
+  c.rotate(a);c.lineCap='round';const pull=loaded?1.2:-4;
+  if(loaded){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.5;c.setLineDash([.1,1.7]);c.beginPath();c.moveTo(0,-13);c.lineTo(0,-22);c.stroke();c.setLineDash([])}
+  c.strokeStyle='#fff';c.lineWidth=.3;c.beginPath();c.moveTo(-7.4,-3.4);c.lineTo(0,pull);c.lineTo(7.4,-3.4);c.stroke();
+  c.strokeStyle='#ffd23f';c.lineWidth=1.3;c.beginPath();c.moveTo(-7.4,-3.4);c.quadraticCurveTo(-4.6,-7.6,0,-7.6);c.quadraticCurveTo(4.6,-7.6,7.4,-3.4);c.stroke();
+  c.strokeStyle='#c98a2b';c.lineWidth=1.1;c.beginPath();c.moveTo(0,0);c.lineTo(0,-7.4);c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.arc(0,0,1.2,0,TAU);c.fill();
+  if(loaded)arrow(c,0,-11,0,1);
+  c.restore();
+}

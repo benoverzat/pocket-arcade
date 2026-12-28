@@ -202,7 +202,7 @@ function numbers(){
 }
 function shotline(){
   let s=grad('g17','#41216b','#ff9f74')+'<path d="M0 268q60-34 130-10t130-8 140 6v60H0z" fill="#7d3269"/><path d="M200 210V10" stroke="#fff" stroke-width="2" opacity=".6"/>';
-  [[190,8],[146,40],[102,150],[58,205],[14,290]].forEach(([y,h])=>s+=`<path d="M200 ${y+20}l-6 10h12z" fill="hsl(${h} 75% 42%)"/><ellipse cx="200" cy="${y}" rx="19" ry="21.5" fill="hsl(${h} 88% 60%)"/><ellipse cx="193" cy="${y-8}" rx="4" ry="6.500" fill="#fff" opacity=".6" transform="rotate(25 193 ${y-8})"/>`);
+  [[186,8,24],[136,40,20],[94,102,17],[59,150,14],[30,205,11.5],[6,290,9]].forEach(([y,h,r])=>s+=`<path d="M200 ${y+r}l${-r*.3} ${r*.5}h${r*.6}z" fill="hsl(${h} 75% 42%)"/><ellipse cx="200" cy="${y}" rx="${r}" ry="${r*1.13}" fill="hsl(${h} 88% 60%)"/><ellipse cx="${200-r*.37}" cy="${y-r*.42}" rx="${r*.2}" ry="${r*.33}" fill="#fff" opacity=".6"/>`);
   s+='<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13" opacity=".8"><path d="M96 214q18-44 58-62M304 214q-18-44-58-62"/></g>';
   return s+'<g transform="translate(200 284) rotate(13)" stroke-linecap="round"><path d="M-62-22L0 12 62-22" fill="none" stroke="#fff" stroke-width="3"/><path d="M-62-22Q-38-56 0-56T62-22" fill="none" stroke="#ffd23f" stroke-width="11"/><path d="M0 12V-88" stroke="#ffe9c9" stroke-width="6"/><path d="M0-108l12 26-12-6-12 6z" fill="#fff"/></g>';
 }

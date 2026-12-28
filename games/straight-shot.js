@@ -1,15 +1,20 @@
 // A bow swings at the bottom, a line of balloons rises straight above it. The arrow flies exactly where it points,
 // so the nearer to upright, the further up the line it keeps popping. The world is 100 units tall.
 const ARROWS=8,COUNT=12,SWING=48*Math.PI/180; // arrows per game, balloons per line, how far the bow leans each way
-const START=75,FASTER=1.045,FASTEST=190;      // swing speed through the middle in degrees a second, growth per shot, limit
-const BOWY=93,LOW=79,FLY=190,SCALE=[0,2,4,5,7,9,11,12,14,16,17,19];
-let S=1,VW=100,high=18.5,gap=5.5,R=2.3,phase=0,aim=0,shots,left,line,hue=0,shot,wait,grow,bits=[],perfects,bestShot,flash=0;
+const START=65,FASTER=1.045,FASTEST=140;      // swing speed through the middle in degrees a second, growth per shot, limit
+const BOWY=93,LOW=76,BIG=3.2,SMALL=1.45,FLY=190,SCALE=[0,2,4,5,7,9,11,12,14,16,17,19];
+let S=1,VW=100,high=17,size=[],dist=[],phase=0,aim=0,shots,left,line,hue=0,shot,wait,grow,bits=[],perfects,bestShot,flash=0;
 const speed=()=>Math.min(START*FASTER**shots,FASTEST)*Math.PI/180/SWING;
-const far=i=>BOWY-LOW+i*gap; // distance from the bow to a balloon
+const far=i=>dist[i]; // distance from the bow to a balloon
+function lineUp(){ // balloons shrink evenly on the way up, and sit closer together as they do
+  size=Array.from({length:COUNT},(_,i)=>BIG+(SMALL-BIG)*i/(COUNT-1));
+  dist=[0];for(let i=1;i<COUNT;i++)dist[i]=dist[i-1]+size[i-1]+size[i];
+  const k=(LOW-high)/dist[COUNT-1];dist=dist.map(d=>BOWY-LOW+d*k);size=size.map(r=>r*Math.min(1,k/1.17));
+}
 
 const game=kit({key:'straightshot',title:'Straight shot',
-  lines:['The bow swings from side to side. Tap to fire the way it points.','The closer to straight up, the more balloons you pop. Pop a whole line and you get the arrow back.','Tap, click or press Space'],
-  resize(G){S=G.H/100;VW=G.W/S;high=Math.max(18.5,(42+clamp(G.W*.1,48,76))/S+3.5);gap=(LOW-high)/(COUNT-1);R=Math.min(2.3,gap*.42)},
+  lines:['The bow swings from side to side. Tap to fire the way it points.','The closer to straight up, the more balloons you pop. They get smaller toward the top. Pop a whole line and you get the arrow back.','Tap, click or press Space'],
+  resize(G){S=G.H/100;VW=G.W/S;high=Math.max(17,(42+clamp(G.W*.1,48,76))/S+2.2);lineUp()},
   reset(){shots=0;left=ARROWS;perfects=0;bestShot=0;shot=null;wait=0;bits=[];phase=-Math.PI/2;fresh()},
   press(G){
     if(shot||wait>0||left<1)return;
@@ -23,7 +28,7 @@ const game=kit({key:'straightshot',title:'Straight shot',
     if(shot&&!shot.done){
       shot.s+=FLY*dt;
       const off=Math.abs(Math.sin(shot.a)),along=Math.cos(shot.a);
-      line.forEach((b,i)=>{if(b.on&&far(i)*off<R+.4&&shot.s>=far(i)*along-R)pop(G,b,i)});
+      line.forEach((b,i)=>{if(b.on&&far(i)*off<size[i]+.4&&shot.s>=far(i)*along-size[i])pop(G,b,i)});
       if(shot.s>118||Math.abs(Math.sin(shot.a)*shot.s)>VW/2+12){shot.done=true;landed(G)}
     }else if(wait>0&&(wait-=dt)<=0){
       shot=null;
@@ -38,8 +43,8 @@ const game=kit({key:'straightshot',title:'Straight shot',
     c.fillStyle='#4b1f55';c.fillRect(0,95,VW,5);
     const mx=VW/2;
     c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=.22;c.beginPath();const lit=line.map((b,i)=>b.on?i:-1).filter(i=>i>=0);
-    if(lit.length){c.moveTo(mx,BOWY-far(lit[lit.length-1]));c.lineTo(mx,BOWY-far(lit[0])+R*1.9)}c.stroke();
-    line.forEach((b,i)=>{if(b.on)balloon(c,mx,BOWY-far(i),R*clamp(grow*2.2-i*.1,0,1),b.c)});
+    if(lit.length){c.moveTo(mx,BOWY-far(lit[lit.length-1]));c.lineTo(mx,BOWY-far(lit[0])+size[lit[0]]*1.8)}c.stroke();
+    line.forEach((b,i)=>{if(b.on)balloon(c,mx,BOWY-far(i),size[i]*clamp(grow*2.2-i*.1,0,1),b.c)});
     for(const b of bits){c.globalAlpha=Math.min(1,b.t*3);c.fillStyle=b.c;c.save();c.translate(b.x,b.y);c.rotate(b.t*9);c.fillRect(-.7,-.35,1.4,.7);c.restore()}c.globalAlpha=1;
     bow(c,mx,BOWY,shot?shot.a:aim,!shot&&(left>0||G.mode==='start'));
     if(shot&&!shot.done)arrow(c,mx+Math.sin(shot.a)*shot.s,BOWY-Math.cos(shot.a)*shot.s,shot.a,1);

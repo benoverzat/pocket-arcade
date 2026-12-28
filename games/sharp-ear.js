@@ -1,4 +1,4 @@
-// Pitch ear training in four modes. Pitches are MIDI numbers (60 is middle C); 1 is a half step, .01 is a cent.
+// Pitch ear training in five modes. Pitches are MIDI numbers (60 is middle C); 1 is a half step, .01 is a cent.
 const LIVES=3;
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -35,13 +35,14 @@ function voice(m,at,d){ // d is the length in seconds, or 0 to hold until stoppe
 let turn=0;
 function hush(){turn++;ringing.forEach(v=>v.stop());ringing=[];release();for(const d of $('dots').children)d.classList.remove('on')}
 function release(){clearTimeout(held?.timer);held?.stop();held=null}
-function sing(notes,d=.75,gap=.12){ // plays notes in a row and lights a dot for each
+function sing(notes,rinse=false,d=.75,gap=.12){ // plays notes in a row and lights a dot for each
   hush();if(muted)return;
-  const mine=turn,t=audio().currentTime+.06;
+  const mine=turn,t0=audio().currentTime+.06,t=t0+(rinse?1.5:0);
+  if(rinse)for(let i=0;i<9;i++)ringing.push(voice(52+Math.random()*30,t0+i*.1,.07)); // random tones between the keys, to wipe the last note from memory
   notes.forEach((m,i)=>{
     const at=t+i*(d+gap);ringing.push(voice(m,at,d));
     const dot=$('dots').children[i];if(!dot)return;
-    setTimeout(()=>mine===turn&&dot.classList.add('on'),(at-t+.06)*1000);setTimeout(()=>mine===turn&&dot.classList.remove('on'),(at-t+d+.06)*1000);
+    setTimeout(()=>mine===turn&&dot.classList.add('on'),(at-t0+.06)*1000);setTimeout(()=>mine===turn&&dot.classList.remove('on'),(at-t0+d+.06)*1000);
   });
 }
 function hold(m){ // a note that follows the slider and fades once it stops moving
@@ -56,7 +57,17 @@ function chime(good){ // short and off the question's pitches, so it doesn't mud
   g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);s.connect(g).connect(a.destination);s.start(t);s.stop(t+.26);
 }
 
-// ---- the four modes: ask() returns the question, draw() fills in the answer controls ----
+// A piano to answer on: 13 keys from C to C, or 12 for a single octave. home makes low C a reference key instead of an answer.
+function piano(q,count,home){
+  const whites=count===13?8:7;let white=0;
+  $('area').innerHTML=`<div id="keys" style="--n:${whites}">`+KEYS.slice(0,count).map((k,i)=>{
+    const b=BLACK.includes(i),ref=home&&!i,off=!ref&&!q.pool.includes(i),style=b?`style="left:${white*100/whites}%"`:'';if(!b)white++;
+    return `<button class="${b?'b':'w'}${off?' off':''}${ref?' home':''}" ${style} data-n="${i}" aria-label="${k}"${off?' disabled':''}>${b?'':k.slice(-1)}</button>`}).join('')+'</div>';
+  for(const b of $('area').querySelectorAll('button')){const n=+b.dataset.n;b.ok=n===q.n;b.onclick=home&&!n?home:()=>{if(open){q.guess=n;choose(b,q.notes[q.notes.length-1])}}}
+}
+function named(q){const d=Math.abs(q.guess-q.n);return `It was ${KEYS[q.n]}${d===1||(d===11&&mode==='absolute')?', just a half step away':''}.`}
+
+// ---- the modes: ask() returns the question, draw() fills in the answer controls ----
 const MODES={
   updown:{name:'Higher or lower',how:'Two notes. Did the second one go up or down? The gap keeps shrinking.',total:20,
     ask(){const c=CENTS[asked-1],up=Math.random()<.5,a=between(57,71);return{q:'Is the second note higher or lower?',notes:[a,a+(up?c:-c)/100],up,cents:c,dots:['1','2']}},
@@ -70,14 +81,14 @@ const MODES={
     ask(){
       const pool=asked<5?[2,4,5,7]:asked<11?[2,4,5,7,9,11,12]:[1,2,3,4,5,6,7,8,9,10,11,12];
       const n=any(pool.filter(k=>k!==last));last=n;return{q:'First comes C. What is the second note?',notes:[60,60+n],n,pool,dots:['C','?']}},
-    draw(q){
-      let white=0;
-      $('area').innerHTML='<div id="keys">'+KEYS.map((k,i)=>{
-        const b=BLACK.includes(i),off=i&&!q.pool.includes(i),style=b?`style="left:${white*12.5}%"`:'';if(!b)white++;
-        return `<button class="${b?'b':'w'}${off?' off':''}${i?'':' home'}" ${style} data-n="${i}" aria-label="${k}"${off?' disabled':''}>${b?'':k.slice(-1)}</button>`}).join('')+'</div>';
-      for(const b of $('area').querySelectorAll('button')){const n=+b.dataset.n;b.ok=n===q.n;b.onclick=n?()=>choose(b,60+n):()=>sing([60])} // low C is free to replay
-    },
-    tell:q=>`It was ${KEYS[q.n]}.`},
+    draw:q=>piano(q,13,()=>sing([60])), // low C is free to replay
+    tell:named},
+  absolute:{name:'Perfect pitch',how:'One note, nothing to compare it with. Name it from memory. Starts with C, E and A, then adds the rest.',total:20,rinse:true,
+    ask(){
+      const pool=asked<6?[0,4,9]:asked<13?[0,2,4,5,7,9,11]:[0,1,2,3,4,5,6,7,8,9,10,11],n=any(pool.filter(k=>k!==last));last=n;
+      return{q:'Which note is this?',notes:[n+any(asked<6?[60]:[48,60,60,72])],n,pool,dots:['?']}}, // later notes come from three octaves
+    draw:q=>piano(q,12),
+    tell:named},
   interval:{name:'Name the interval',how:'Hear two notes and pick the distance between them. More intervals join in as you go.',total:20,
     ask(){
       const pool=LEARN.slice(0,Math.min(12,4+Math.floor((asked-1)/2))),n=any(pool.filter(k=>k!==last)),down=asked>10&&Math.random()<.4;last=n;
@@ -125,19 +136,19 @@ function ask(){
   $('count').textContent=`Question ${asked} of ${m.total}`;$('q').textContent=now.q;$('msg').textContent='';$('next').hidden=true;
   $('hear').textContent=mode==='tune'?'Hear the target':'Hear it again';
   $('dots').innerHTML=now.dots.map(d=>`<span>${d}</span>`).join('');
-  m.draw(now);open=true;sing(now.notes);
+  m.draw(now);open=true;sing(now.notes,m.rinse);
 }
 function choose(b,m){
   if(!open)return;
-  for(const k of $('area').querySelectorAll('button'))if(!k.classList.contains('off'))k.classList.add(k.ok?'right':k===b?'wrong':mode==='note'?'rest':'dim');
+  for(const k of $('area').querySelectorAll('button'))if(!k.classList.contains('off'))k.classList.add(k.ok?'right':k===b?'wrong':now.pool&&mode!=='interval'?'rest':'dim');
   settle(b.ok,10+Math.min(streak,10),m);
 }
 function settle(good,pts,m){
   open=false;for(const k of $('area').querySelectorAll('button,input'))k.disabled=true;
   if(mode!=='tune')hush();else release();
   // lift each dot to show where its pitch really sat
-  if(now.notes.length>1){const d=now.notes[1]-now.notes[0],h=Math.sign(d)*Math.min(28,8+Math.abs(d)*2.2);$('dots').children[0].style.transform=`translateY(${h/2}px)`;$('dots').children[1].style.transform=`translateY(${-h/2}px)`;
-    if(mode==='note')$('dots').children[1].textContent=KEYS[now.n].replace('high ','').replace(' sharp','♯').replace(' flat','♭')}
+  if(now.notes.length>1){const d=now.notes[1]-now.notes[0],h=Math.sign(d)*Math.min(28,8+Math.abs(d)*2.2);$('dots').children[0].style.transform=`translateY(${h/2}px)`;$('dots').children[1].style.transform=`translateY(${-h/2}px)`}
+  if(mode==='note'||mode==='absolute')$('dots').lastElementChild.textContent=KEYS[now.n].replace('high ','').replace(' sharp','♯').replace(' flat','♭');
   const tell=MODES[mode].tell(now);
   if(good){score+=pts;streak++;right++;$('msg').textContent=`Right! +${pts}. ${tell}`;buzz('good');if(m)sing([m]);else chime(true);timer=setTimeout(ask,mode==='interval'?2600:1900)}
   else{

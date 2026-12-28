@@ -1,24 +1,27 @@
 // A bow swings at the bottom, a line of balloons rises straight above it. The arrow flies exactly where it points,
 // so the nearer to upright, the further up the line it keeps popping. The world is 100 units tall.
-const ARROWS=8,COUNT=12,SWING=48*Math.PI/180; // arrows per game, balloons per line, how far the bow leans each way
+const ARROWS=8,FIRST=12,SWING=48*Math.PI/180; // arrows per game, balloons in the first line, how far the bow leans each way
 const START=65,FASTER=1.045,FASTEST=140;      // swing speed through the middle in degrees a second, growth per shot, limit
-const BOWY=93,LOW=76,BIG=3.2,SMALL=1.45,FLY=190,SCALE=[0,2,4,5,7,9,11,12,14,16,17,19];
-let S=1,VW=100,high=17,size=[],dist=[],phase=0,aim=0,shots,left,line,hue=0,shot,wait,grow,bits=[],perfects,bestShot,flash=0;
+const BOWY=93,LOW=76,BIG=3.2,SMALL=1.45,FLY=190,SCALE=[0,2,4,5,7,9,11];
+const BEAT=.075; // seconds between pops: any closer and the separate vibrations blur into one
+let S=1,VW=100,high=17,count=FIRST,next=FIRST,size=[],dist=[],phase=0,aim=0,shots,left,line,hue=0,shot,wait,grow,bits=[],perfects,bestShot,flash=0;
 const speed=()=>Math.min(START*FASTER**shots,FASTEST)*Math.PI/180/SWING;
 const far=i=>dist[i]; // distance from the bow to a balloon
+// Long lines have tiny balloons on top. The .0204 keeps those hittable: at full swing speed the bow moves 2.3 degrees a frame.
+const hits=(i,a)=>far(i)*Math.abs(Math.sin(a))<Math.max(size[i]+.4,far(i)*.0204);
 function lineUp(){ // balloons shrink evenly on the way up, and sit closer together as they do
-  size=Array.from({length:COUNT},(_,i)=>BIG+(SMALL-BIG)*i/(COUNT-1));
-  dist=[0];for(let i=1;i<COUNT;i++)dist[i]=dist[i-1]+size[i-1]+size[i];
-  const k=(LOW-high)/dist[COUNT-1];dist=dist.map(d=>BOWY-LOW+d*k);size=size.map(r=>r*Math.min(1,k/1.17));
+  size=Array.from({length:count},(_,i)=>BIG+(SMALL-BIG)*i/(count-1));
+  dist=[0];for(let i=1;i<count;i++)dist[i]=dist[i-1]+size[i-1]+size[i];
+  const k=(LOW-high)/dist[count-1];dist=dist.map(d=>BOWY-LOW+d*k);size=size.map(r=>r*Math.min(1,k/1.17));
 }
 
 const game=kit({key:'straightshot',title:'Straight shot',
-  lines:['The bow swings from side to side. Tap to fire the way it points.','The closer to straight up, the more balloons you pop. They get smaller toward the top. Pop a whole line and you get the arrow back.','Tap, click or press Space'],
+  lines:['The bow swings from side to side. Tap to fire the way it points.','The closer to straight up, the more balloons you pop. They get smaller toward the top. Pop a whole line to get the arrow back and add a balloon to the next line.','Tap, click or press Space'],
   resize(G){S=G.H/100;VW=G.W/S;high=Math.max(17,(42+clamp(G.W*.1,48,76))/S+2.2);lineUp()},
-  reset(){shots=0;left=ARROWS;perfects=0;bestShot=0;shot=null;wait=0;bits=[];phase=-Math.PI/2;fresh()},
+  reset(){next=FIRST;shots=0;left=ARROWS;perfects=0;bestShot=0;shot=null;wait=0;bits=[];phase=-Math.PI/2;fresh()},
   press(G){
     if(shot||wait>0||left<1)return;
-    shot={a:aim,s:11,n:0};left--;shots++;buzz('tick');G.tone(300,.16,'triangle',.12,120);
+    shot={a:aim,s:11,n:0,v:FLY,t:1};left--;shots++;buzz('tick');G.tone(300,.16,'triangle',.12,120);
   },
   update(G,dt){
     flash=Math.max(0,flash-dt*2);grow=Math.min(1,grow+dt*3.2);
@@ -26,9 +29,10 @@ const game=kit({key:'straightshot',title:'Straight shot',
     if(!shot&&!(wait>0)&&G.mode!=='over'){phase+=speed()*dt;aim=Math.sin(phase)*SWING}
     if(G.mode!=='play')return;
     if(shot&&!shot.done){
-      shot.s+=FLY*dt;
-      const off=Math.abs(Math.sin(shot.a)),along=Math.cos(shot.a);
-      line.forEach((b,i)=>{if(b.on&&far(i)*off<size[i]+.4&&shot.s>=far(i)*along-size[i])pop(G,b,i)});
+      const along=Math.cos(shot.a),reach=i=>far(i)*along-size[i],up=line.findIndex((b,i)=>b.on&&hits(i,shot.a));
+      if(up>0)shot.v=Math.min(FLY,(reach(up)-reach(up-1))/BEAT);else if(up<0)shot.v+=(FLY-shot.v)*Math.min(1,dt*9); // one pop per beat, then away
+      shot.s+=shot.v*dt;shot.t+=dt;
+      line.forEach((b,i)=>{if(b.on&&shot.t>BEAT-.012&&hits(i,shot.a)&&shot.s>=reach(i))pop(G,b,i)});
       if(shot.s>118||Math.abs(Math.sin(shot.a)*shot.s)>VW/2+12){shot.done=true;landed(G)}
     }else if(wait>0&&(wait-=dt)<=0){
       shot=null;
@@ -44,7 +48,7 @@ const game=kit({key:'straightshot',title:'Straight shot',
     const mx=VW/2;
     c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=.22;c.beginPath();const lit=line.map((b,i)=>b.on?i:-1).filter(i=>i>=0);
     if(lit.length){c.moveTo(mx,BOWY-far(lit[lit.length-1]));c.lineTo(mx,BOWY-far(lit[0])+size[lit[0]]*1.8)}c.stroke();
-    line.forEach((b,i)=>{if(b.on)balloon(c,mx,BOWY-far(i),size[i]*clamp(grow*2.2-i*.1,0,1),b.c)});
+    line.forEach((b,i)=>{if(b.on)balloon(c,mx,BOWY-far(i),size[i]*clamp(grow*2.2-i*1.2/count,0,1),b.c)});
     for(const b of bits){c.globalAlpha=Math.min(1,b.t*3);c.fillStyle=b.c;c.save();c.translate(b.x,b.y);c.rotate(b.t*9);c.fillRect(-.7,-.35,1.4,.7);c.restore()}c.globalAlpha=1;
     bow(c,mx,BOWY,shot?shot.a:aim,!shot&&(left>0||G.mode==='start'));
     if(shot&&!shot.done)arrow(c,mx+Math.sin(shot.a)*shot.s,BOWY-Math.cos(shot.a)*shot.s,shot.a,1);
@@ -53,14 +57,14 @@ const game=kit({key:'straightshot',title:'Straight shot',
     if(flash>0&&!G.reduced){c.fillStyle=`rgba(255,226,122,${flash*.45})`;c.fillRect(0,0,W,H)}
   }
 });
-function fresh(){grow=0;hue=(hue+47)%360;line=Array.from({length:COUNT},(_,i)=>({on:true,c:(hue+i*28)%360}))}
+function fresh(){grow=0;count=next;lineUp();hue=(hue+47)%360;line=Array.from({length:count},(_,i)=>({on:true,c:(hue+i*28)%360}))}
 function pop(G,b,i){
-  b.on=false;shot.n++;G.add(1);buzz('tap');G.tone(330*2**(SCALE[shot.n-1]/12),.13,'triangle',.13);
+  b.on=false;shot.n++;shot.t=0;G.add(1);buzz('tap');G.tone(330*2**((SCALE[(shot.n-1)%7]+12*Math.floor((shot.n-1)/7))/12),.13,'triangle',.13);
   for(let k=0;k<(G.reduced?4:9);k++){const a=rand(0,TAU),v=rand(8,30);bits.push({x:VW/2,y:BOWY-far(i),vx:Math.cos(a)*v,vy:Math.sin(a)*v-10,t:rand(.35,.7),c:`hsl(${b.c} 90% 62%)`})}
 }
 function landed(G){
   const n=shot.n;bestShot=Math.max(bestShot,n);wait=n?.55:.4;
-  if(n===COUNT){left++;perfects++;flash=1;wait=.8;buzz('streak',perfects*2);G.note(perfects>1?perfects+' whole lines in a row!':'Whole line! Arrow back');[784,988,1175].forEach((f,i)=>setTimeout(()=>G.tone(f,.2,'triangle',.12),i*90))}
+  if(n===count){left++;next=count+1;perfects++;flash=1;wait=.8;buzz('streak',perfects*2);G.note('Whole line! Next up: '+next+' balloons');[784,988,1175].forEach((f,i)=>setTimeout(()=>G.tone(f,.2,'triangle',.12),i*90))}
   else{perfects=0;G.note(n?n+' popped':'Missed!');if(!n){buzz('crash');G.tone(160,.25,'sawtooth',.07,90)}}
 }
 function balloon(c,x,y,r,h){
